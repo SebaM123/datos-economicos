@@ -104,6 +104,9 @@ SECCIONES = [
     {"id": "presupuesto", "nombre": "Presupuesto fiscal", "icono": "landmark", "tipo": "presupuesto",
      "intro": "Cuánto gasta el Estado, en qué y quién lo gasta: el gasto del Gobierno Central por ministerio y por tipo, sus ingresos, y cómo va la ejecución del "
               "presupuesto del año en curso contra lo aprobado en la ley. Son las cifras de la Dirección de Presupuestos (Dipres), desde 2009."},
+    {"id": "nowcast", "nombre": "Inversión (nowcast)", "icono": "trending-up", "tipo": "nowcast",
+     "intro": "Cómo viene la inversión (formación bruta de capital fijo) en el trimestre en curso y cómo cerraría el año, antes de que el Banco Central publique el dato. "
+              "Usa las importaciones de bienes de capital, que se conocen unas 6 semanas antes, y muestra siempre el error que ha tenido el método en el pasado y el consenso de analistas."},
     {"id": "mip", "nombre": "Insumo-producto", "icono": "scale", "tipo": "mip",
      "intro": "Cómo se conecta la economía: quién le compra y le vende a quién. Con las matrices insumo-producto del Banco Central (2008-2023, 111 actividades) se miden los "
               "encadenamientos y multiplicadores de cada sector, cuánto valor agregado del país depende de las exportaciones de cobre y de la cadena forestal, y se puede simular "

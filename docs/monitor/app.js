@@ -796,7 +796,8 @@ function htmlPestana(id) {
     : seccion && seccion.tipo === "presupuesto" ? htmlPresupuesto()
     : seccion && seccion.tipo === "deuda" ? htmlDeuda()
     : seccion && seccion.tipo === "deficit" ? htmlDeficit()
-    : seccion && seccion.tipo === "mip" ? htmlMip() : "";
+    : seccion && seccion.tipo === "mip" ? htmlMip()
+    : seccion && seccion.tipo === "nowcast" ? htmlNowcast() : "";
   return `${cabecera}${tarjetas}${htmlBloquesGraficos(entrada.graficos)}${masIndicadores}${extra}`;
 }
 
@@ -2704,6 +2705,138 @@ async function activarMip(idRender, query) {
   mipPintar();
 }
 
+// ---------- Nowcast de inversión ----------
+const NWC_OBJ = [["f", "FBCF total"], ["fm", "Maquinaria y equipos"], ["fc", "Construcción y obras"]];
+const nwc = { datos: null, obj: "f", g: {} };
+const nwcTrim = (iso) => { const [y, m] = iso.split("-").map(Number); return `${Math.ceil(m / 3)}T ${y}`; };
+const nwcPct = (v, dec = 1) => (v === null || v === undefined ? "—" : `${v < 0 ? "−" : v > 0 ? "+" : ""}${numero(Math.abs(v), dec)}%`);
+
+function htmlNowcast() {
+  const btn = (attr, items) => items.map(([id, etq]) => `<button type="button" data-${attr}="${id}">${etq}</button>`).join("");
+  return `<div class="rejilla" id="nwc-kpis"></div>
+    <p class="callout" id="nwc-resumen" hidden></p>
+  <section class="bloque" id="nowcast-bloque" aria-label="Nowcast de inversión">
+    <h2 class="subtitulo" style="margin-top:0">La inversión: lo publicado y la estimación del trimestre en curso</h2>
+    <div class="comp-controles"><div class="rangos" id="nwc-obj" role="group" aria-label="Componente">${btn("obj", NWC_OBJ)}</div></div>
+    <div class="grafico-compuesto" id="nwc-historia" style="height:340px" role="img" aria-label="Variación anual de la FBCF y estimación del trimestre en curso"></div>
+    <h2 class="subtitulo" style="margin-top:28px">El indicador adelantado: importaciones de bienes de capital</h2>
+    <div class="grafico-compuesto" id="nwc-importaciones" style="height:300px" role="img" aria-label="Importaciones de bienes de capital"></div>
+    <h2 class="subtitulo" style="margin-top:28px">Cómo cerraría el año, frente al consenso</h2>
+    <div class="grafico-compuesto" id="nwc-cierre" style="height:320px" role="img" aria-label="Crecimiento anual de la FBCF y estimación del cierre"></div>
+    <h2 class="subtitulo" style="margin-top:28px">Cuánto se ha equivocado el método (backtest)</h2>
+    <p class="bloque-nota" style="margin-top:0">Error típico (RMSE, en puntos porcentuales de la variación anual) que habría tenido cada método estimando en tiempo real entre 2013 y hoy, sin los trimestres de la pandemia, según cuántos meses de importaciones del trimestre se conocían. «Ingenuo» es repetir la variación del trimestre anterior.</p>
+    <div class="tabla-ancha" id="nwc-backtest"></div>
+    <details class="glosario"><summary>Cómo se calcula y qué limitaciones tiene</summary><dl>
+      <div><dt>Qué es un nowcast</dt><dd>Es la estimación del presente: el Banco Central publica la inversión del trimestre unas 7 semanas después de que termina, pero las importaciones de bienes de capital se conocen a las pocas semanas. Como la inversión en maquinaria y equipos se mueve casi igual que esas importaciones, se usan para estimar el trimestre antes de que salga el dato oficial.</dd></div>
+      <div><dt>Los tres modelos</dt><dd><b>Maquinaria y equipos:</b> variación anual de las importaciones de capital de los meses conocidos del trimestre (correlación de 0,95 con la inversión en maquinaria). <b>FBCF total:</b> importaciones más la variación del trimestre anterior. <b>Construcción y obras:</b> repite el trimestre anterior, porque las importaciones no la explican y nada de lo que usamos hasta ahora le gana a esa regla. Falta incorporar el catastro de proyectos del CBC, los despachos de cemento y los permisos de edificación.</dd></div>
+      <div><dt>La banda</dt><dd>Es de 80%: la estimación ± 1,28 veces el error típico del backtest para esa cantidad de meses conocidos. Con un solo mes de importaciones la banda es ancha; se angosta cuando se conocen dos o tres meses. Es una banda histórica, no una garantía: si cambia la relación entre importaciones e inversión, el error puede ser mayor.</dd></div>
+      <div><dt>Un mes es ruidoso</dt><dd>Las importaciones de un mes pueden saltar por pedidos grandes o por la base de comparación (por ejemplo, octubre de 2025 fue inusualmente alto). Por eso el modelo con un solo mes también mira la variación del trimestre anterior y no confía ciegamente en el último dato.</dd></div>
+      <div><dt>Cierre del año</dt><dd>Suma los trimestres ya publicados de este año con la estimación del trimestre en curso y la compara con el año anterior. Como la serie es encadenada, la suma de trimestres es una aproximación del dato anual oficial.</dd></div>
+      <div><dt>Consenso (EEE)</dt><dd>Mediana de las expectativas de crecimiento de la inversión que recoge la Encuesta de Expectativas Económicas del Banco Central. Puede incorporar información que este modelo no tiene (proyectos, entrevistas) o puede estar desactualizada respecto de datos recientes: la comparación sirve para ver dónde estamos más pesimistas u optimistas que el mercado, no para decir quién tiene la razón.</dd></div></dl></details>
+    <p class="bloque-nota" id="nwc-nota"></p>
+  </section>`;
+}
+
+function nwcGrafico(id) {
+  const el = document.getElementById(id);
+  if (!nwc.g[id]) {
+    nwc.g[id] = echarts.init(el, null, { renderer: "canvas" });
+    const o = new ResizeObserver(() => nwc.g[id].resize()); o.observe(el);
+    estado.graficos.push({ grafico: nwc.g[id], observador: o });
+  }
+  return nwc.g[id];
+}
+
+function nwcPintar() {
+  const d = nwc.datos, n = d.nowcast, tip = pobTooltip, obj = nwc.obj, o = n.objetivos[obj], H = d.historia[obj], anio = d.cierre_anio.anio;
+  document.querySelectorAll("#nwc-obj button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.obj === obj)));
+  const ejeY = { type: "value", splitLine: { lineStyle: { color: css("--border") } }, axisLabel: { color: css("--muted"), formatter: (v) => `${numero(v, 0)}%` } };
+  const ultimoPub = H[H.length - 1], cf = d.cierre_anio.f, ce = d.consenso_eee || {};
+
+  // tarjetas (siempre sobre el total, salvo la del componente elegido)
+  const tarj = (nombre, v, nota) => `<article class="tarjeta"><div class="indicador">${nombre}</div><div class="valor num">${v}</div><div class="tono">${nota}</div></article>`;
+  const f = n.objetivos.f, Hf = d.historia.f, mesesTxt = n.meses_conocidos === 0 ? "sin importaciones del trimestre aún" : `${n.meses_conocidos} de 3 meses de importaciones`;
+  document.getElementById("nwc-kpis").innerHTML = [
+    tarj(`Último dato publicado · ${nwcTrim(Hf[Hf.length - 1][0])}`, nwcPct(Hf[Hf.length - 1][1]), "Variación anual de la FBCF real (Banco Central)"),
+    tarj(`Estimación ${nwcTrim(n.trimestre)}`, nwcPct(f.central), `banda 80%: ${nwcPct(f.p10)} a ${nwcPct(f.p90)} · ${mesesTxt}`),
+    tarj(`Cierre de ${anio} (estimado)`, cf ? nwcPct(cf.central) : "—", cf ? `banda 80%: ${nwcPct(cf.p10)} a ${nwcPct(cf.p90)}` : ""),
+    ce[String(anio)] ? tarj(`Consenso (EEE) para ${anio}`, nwcPct(ce[String(anio)].valor), `${cf ? `${numero(Math.abs(cf.central - ce[String(anio)].valor), 1)} pp ${cf.central < ce[String(anio)].valor ? "bajo" : "sobre"} el consenso` : ""} · encuesta de ${MESES[Number(ce[String(anio)].mes.slice(5, 7)) - 1]} ${ce[String(anio)].mes.slice(0, 4)}`) : "",
+    ce[String(anio + 1)] ? tarj(`Consenso (EEE) para ${anio + 1}`, nwcPct(ce[String(anio + 1)].valor), "Todavía sin estimación propia: requiere el catastro de proyectos") : "",
+  ].join("");
+  const r = document.getElementById("nwc-resumen"); r.hidden = false;
+  const brecha = cf && ce[String(anio)] ? cf.central - ce[String(anio)].valor : null;
+  r.textContent = `Con ${mesesTxt} del ${nwcTrim(n.trimestre)}, la inversión estaría variando ${nwcPct(f.central)} anual (entre ${nwcPct(f.p10)} y ${nwcPct(f.p90)} con 80% de confianza), por una maquinaria y equipos de ${nwcPct(n.objetivos.fm.central)} y una construcción de ${nwcPct(n.objetivos.fc.central)} (esta última repite el trimestre anterior). `
+    + (cf ? `Con eso, el año ${anio} cerraría en ${nwcPct(cf.central)}` : "") + (brecha !== null ? `, ${numero(Math.abs(brecha), 1)} pp ${brecha < 0 ? "por debajo" : "por encima"} del consenso de analistas (${nwcPct(ce[String(anio)].valor)}). ${brecha < -1 ? "Para que el año cerrara como espera el consenso, el último trimestre tendría que crecer bastante más de lo que sugieren las importaciones." : ""}` : ".");
+
+  // historia + nowcast del trimestre en curso
+  const cats = [...H.map((x) => nwcTrim(x[0])), nwcTrim(n.trimestre)];
+  const datosH = [...H.map((x) => x[1]), null], estim = [...H.map(() => null), o.central];
+  nwcGrafico("nwc-historia").setOption({
+    animation: false, grid: { left: 50, right: 20, top: 34, bottom: 34 }, legend: { top: 0, textStyle: { color: css("--muted") }, data: ["Variación anual publicada", "Estimación (nowcast)"] },
+    tooltip: tip((ps) => { const p = ps.find((x) => x.value !== null && x.value !== undefined && x.seriesName !== "Banda 80%"); return `<b>${ps[0].axisValue}</b><br>${p ? `${p.marker} ${esc(p.seriesName)}: <b>${nwcPct(p.value)}</b>` : ""}${ps[0].axisValue === nwcTrim(n.trimestre) ? `<br>Banda 80%: ${nwcPct(o.p10)} a ${nwcPct(o.p90)}` : ""}`; }),
+    xAxis: { type: "category", data: cats, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--border-fuerte") } }, axisLabel: { color: css("--muted"), hideOverlap: true } }, yAxis: ejeY,
+    series: [{ name: "Variación anual publicada", type: "bar", itemStyle: { color: "#7c8ff0" }, data: datosH, markLine: { silent: true, symbol: "none", lineStyle: { color: css("--muted"), width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } },
+      { name: "Estimación (nowcast)", type: "bar", itemStyle: { color: "#e8a33a" }, data: estim },
+      { name: "Banda 80%", type: "custom", z: 10, data: [[cats.length - 1, o.p10, o.p90]], tooltip: { show: false }, silent: true,
+        renderItem: (params, api) => { const a = api.coord([api.value(0), api.value(1)]), b = api.coord([api.value(0), api.value(2)]); return { type: "group", children: [
+          { type: "line", shape: { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, style: { stroke: css("--text"), lineWidth: 1.6 } },
+          { type: "line", shape: { x1: a[0] - 6, y1: a[1], x2: a[0] + 6, y2: a[1] }, style: { stroke: css("--text"), lineWidth: 1.6 } },
+          { type: "line", shape: { x1: b[0] - 6, y1: b[1], x2: b[0] + 6, y2: b[1] }, style: { stroke: css("--text"), lineWidth: 1.6 } }] }; } }],
+  }, true);
+
+  // importaciones mensuales de capital
+  const M = d.importaciones_mensuales, catsM = M.map((x) => x[0].slice(0, 7));
+  nwcGrafico("nwc-importaciones").setOption({
+    animation: false, grid: { left: 56, right: 50, top: 34, bottom: 34 }, legend: { top: 0, textStyle: { color: css("--muted") } },
+    tooltip: tip((ps) => `<b>${MESES[Number(ps[0].axisValue.slice(5, 7)) - 1]} ${ps[0].axisValue.slice(0, 4)}</b><br>${ps.map((p) => `${p.marker} ${esc(p.seriesName)}: <b>${p.seriesName.startsWith("Var") ? nwcPct(p.value) : `US$${numero(p.value, 0)} millones`}</b>`).join("<br>")}`),
+    xAxis: { type: "category", data: catsM, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--border-fuerte") } }, axisLabel: { color: css("--muted"), hideOverlap: true, formatter: (v) => v.slice(0, 4) } },
+    yAxis: [{ type: "value", splitLine: { lineStyle: { color: css("--border") } }, axisLabel: { color: css("--muted"), formatter: (v) => numero(v, 0) } }, { ...ejeY, splitLine: { show: false } }],
+    series: [{ name: "Importaciones de capital (US$ millones)", type: "bar", itemStyle: { color: "#5ec4c4", opacity: 0.75 }, data: M.map((x) => x[1]) },
+      { name: "Variación anual (%)", type: "line", yAxisIndex: 1, symbol: "none", lineStyle: { width: 1.8, color: "#e8a33a" }, data: M.map((x) => x[2]) }],
+  }, true);
+
+  // cierre anual: historia desde niveles + estimación + consenso
+  const niv = d.niveles.f, porAnio = {};
+  niv.forEach(([f2, v]) => { const a = f2.slice(0, 4); (porAnio[a] ||= []).push(v); });
+  const anios = Object.keys(porAnio).filter((a) => porAnio[a].length === 4).sort(), crec = {};
+  anios.forEach((a, i) => { if (i > 0 && porAnio[anios[i - 1]]) crec[a] = (porAnio[a].reduce((s, v) => s + v, 0) / porAnio[anios[i - 1]].reduce((s, v) => s + v, 0) - 1) * 100; });
+  const aniosCh = [...Object.keys(crec), String(anio), ...(ce[String(anio + 1)] ? [String(anio + 1)] : [])];
+  nwcGrafico("nwc-cierre").setOption({
+    animation: false, grid: { left: 50, right: 20, top: 34, bottom: 30 }, legend: { top: 0, textStyle: { color: css("--muted") }, data: ["Publicado", "Estimación propia", "Consenso (EEE)"] },
+    tooltip: tip((ps) => `<b>${ps[0].axisValue}</b><br>${ps.filter((p) => p.value !== null && p.value !== undefined && p.seriesName !== "Banda 80%").map((p) => `${p.marker} ${esc(p.seriesName)}: <b>${nwcPct(p.value)}</b>`).join("<br>")}${ps[0].axisValue === String(anio) && cf ? `<br>Banda 80%: ${nwcPct(cf.p10)} a ${nwcPct(cf.p90)}` : ""}`),
+    xAxis: { type: "category", data: aniosCh, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--border-fuerte") } }, axisLabel: { color: css("--muted") } }, yAxis: ejeY,
+    series: [{ name: "Publicado", type: "bar", itemStyle: { color: "#7c8ff0" }, data: aniosCh.map((a) => (a === String(anio) || a === String(anio + 1) ? null : crec[a])), markLine: { silent: true, symbol: "none", lineStyle: { color: css("--muted"), width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } },
+      { name: "Estimación propia", type: "bar", itemStyle: { color: "#e8a33a" }, data: aniosCh.map((a) => (a === String(anio) && cf ? cf.central : null)) },
+      { name: "Consenso (EEE)", type: "scatter", symbol: "diamond", symbolSize: 14, itemStyle: { color: "#5fd38d", borderColor: css("--text"), borderWidth: 1 }, z: 11, data: aniosCh.map((a) => (ce[a] ? ce[a].valor : null)) },
+      { name: "Banda 80%", type: "custom", z: 10, silent: true, tooltip: { show: false }, data: cf ? [[aniosCh.indexOf(String(anio)), cf.p10, cf.p90]] : [],
+        renderItem: (params, api) => { const a = api.coord([api.value(0), api.value(1)]), b = api.coord([api.value(0), api.value(2)]); return { type: "group", children: [
+          { type: "line", shape: { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, style: { stroke: css("--text"), lineWidth: 1.6 } },
+          { type: "line", shape: { x1: a[0] - 6, y1: a[1], x2: a[0] + 6, y2: a[1] }, style: { stroke: css("--text"), lineWidth: 1.6 } },
+          { type: "line", shape: { x1: b[0] - 6, y1: b[1], x2: b[0] + 6, y2: b[1] }, style: { stroke: css("--text"), lineWidth: 1.6 } }] }; } }],
+  }, true);
+
+  // backtest
+  const tb = d.backtest.tabla, fila = (k2) => `<tr><td>${NWC_OBJ.find((x) => x[0] === k2)[1]}</td>${[0, 1, 2, 3].map((m) => { const r2 = tb[k2][String(m)]; return `<td class="num">${numero(r2.rmse, 1)} <span style="color:var(--muted)">(${numero(r2.rmse_ingenuo, 1)})</span></td>`; }).join("")}<td>${{ f: "importaciones + trimestre anterior", fm: "importaciones", fc: "repetir el trimestre anterior" }[k2]}</td></tr>`;
+  document.getElementById("nwc-backtest").innerHTML = `<table class="tabla-datos izq"><caption class="solo-lectores">Error del método por componente y meses conocidos</caption>
+    <thead><tr><th scope="col">Componente</th><th scope="col">0 meses</th><th scope="col">1 mes</th><th scope="col">2 meses</th><th scope="col">3 meses</th><th scope="col">Modelo</th></tr></thead><tbody>${["fm", "f", "fc"].map(fila).join("")}</tbody></table>
+    <p class="bloque-nota">Error del método (entre paréntesis, el de repetir el trimestre anterior), en puntos porcentuales, ${tb.f["1"].n} trimestres evaluados. La construcción no mejora con las importaciones: por eso usa la regla simple.</p>`;
+  document.getElementById("nwc-nota").textContent = `Fuente: Banco Central de Chile (FBCF real trimestral de las cuentas nacionales, importaciones mensuales de bienes de capital en US$ CIF y Encuesta de Expectativas Económicas); cálculo propio, actualizado ${d.descargado}. Último mes de importaciones: ${MESES[Number(d.ultimo_mes_importaciones.slice(5, 7)) - 1]} ${d.ultimo_mes_importaciones.slice(0, 4)}. `
+    + "Es una estimación estadística, no un pronóstico oficial ni una recomendación de inversión. Próxima mejora: incorporar el catastro de proyectos de la Corporación de Bienes de Capital (CBC) para la construcción y para el escenario de 1 a 3 años.";
+}
+
+async function activarNowcast(idRender, query) {
+  try { if (!nwc.datos) nwc.datos = await pedirJSON("nowcast_inversion.json", estado.meta.generado); }
+  catch (e) { const c = document.getElementById("nowcast-bloque"); if (c) c.textContent = "No se pudieron cargar los datos del nowcast."; return; }
+  if (idRender !== estado.renderId || !document.getElementById("nwc-historia")) return;
+  nwc.g = {};
+  document.getElementById("contenido").addEventListener("click", (ev) => {
+    const b = ev.target.closest("#nwc-obj [data-obj]");
+    if (!b || !document.getElementById("nwc-historia")) return;
+    nwc.obj = b.dataset.obj; nwcPintar();
+  });
+  nwcPintar();
+}
+
 // ---------- Render ----------
 function rutaActual() {
   const [camino, query] = location.hash.replace(/^#\/?/, "").split("?");
@@ -2757,6 +2890,7 @@ async function render() {
     if (ruta.tema === "deuda") activarDeuda(id, ruta.query);
     if (ruta.tema === "deficit") activarDeficit(id, ruta.query);
     if (ruta.tema === "mip") activarMip(id, ruta.query);
+    if (ruta.tema === "nowcast") activarNowcast(id, ruta.query);
     Promise.all([activarCompuestos(id), activarRevisiones(id)]).then(() => {
       if (ruta.grafico && id === estado.renderId) document.getElementById(`g-${ruta.grafico}`)?.scrollIntoView({ block: "start" });
     });
