@@ -18,6 +18,7 @@ const ICONOS = {
   graduation: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
   shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
   landmark: '<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+  "file-text": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M8 13h8M8 17h8M8 9h2"/>',
   scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
   luna: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -797,6 +798,7 @@ function htmlPestana(id) {
     : seccion && seccion.tipo === "deuda" ? htmlDeuda()
     : seccion && seccion.tipo === "deficit" ? htmlDeficit()
     : seccion && seccion.tipo === "mip" ? htmlMip()
+    : seccion && seccion.tipo === "informe" ? htmlInforme()
     : seccion && seccion.tipo === "nowcast" ? htmlNowcast() : "";
   return `${cabecera}${tarjetas}${htmlBloquesGraficos(entrada.graficos)}${masIndicadores}${extra}`;
 }
@@ -2837,6 +2839,56 @@ async function activarNowcast(idRender, query) {
   nwcPintar();
 }
 
+// ---------- Informe mensual ----------
+const inf = { datos: null, e: 0, k: 0 };
+
+function htmlInforme() {
+  return `<section class="bloque" id="inf-bloque" aria-label="Informe mensual"><p class="bloque-nota" id="inf-cargando">Cargando el informe…</p></section>`;
+}
+
+function infPintar() {
+  const cont = document.getElementById("inf-bloque");
+  if (!cont || !inf.datos) return;
+  const ed = inf.datos.ediciones[inf.e], pag = ed.paginas[inf.k];
+  const opciones = inf.datos.ediciones.map((x, i) => `<option value="${i}" ${i === inf.e ? "selected" : ""}>${esc(x.nombre)}</option>`).join("");
+  cont.innerHTML = `<div class="comp-controles inf-barra">
+      <label class="pob-etq">Edición <select id="inf-ed" class="buscador-chico" style="flex:0 0 auto;max-width:200px">${opciones}</select></label>
+      <span class="pob-etq">Datos al ${esc(ed.datos_al)}</span>
+      <span class="inf-descargas"><a class="enlace-bloque" href="${esc(ed.pdf)}" target="_blank" rel="noopener">Descargar PDF</a> · <a class="enlace-bloque" href="${esc(ed.pptx)}" download>Descargar PowerPoint</a></span>
+    </div>
+    <div class="inf-visor">
+      <button type="button" class="inf-nav" id="inf-ant" aria-label="Lámina anterior" ${inf.k === 0 ? "disabled" : ""}>‹</button>
+      <img class="inf-lamina" src="${esc(pag.archivo)}" alt="${esc(pag.titulo)}">
+      <button type="button" class="inf-nav" id="inf-sig" aria-label="Lámina siguiente" ${inf.k === ed.paginas.length - 1 ? "disabled" : ""}>›</button>
+    </div>
+    <p class="bloque-nota inf-pie">Lámina ${inf.k + 1} de ${ed.paginas.length} · ${esc(pag.titulo)} <span class="inf-aviso">(usa las flechas del teclado para avanzar)</span></p>
+    <div class="inf-miniaturas" role="list">${ed.paginas.map((p, i) => `<button type="button" role="listitem" class="inf-mini" data-k="${i}" ${i === inf.k ? 'aria-current="true"' : ""} aria-label="Lámina ${i + 1}: ${esc(p.titulo)}"><img loading="lazy" src="${esc(p.archivo)}" alt=""><span>${i + 1}</span></button>`).join("")}</div>
+    <p class="bloque-nota">Elaboración propia con datos públicos. Las estimaciones son simples, se evalúan contra lo ocurrido en el anexo del informe y no constituyen recomendación de inversión.</p>`;
+  cont.querySelector(".inf-mini[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
+}
+
+async function activarInforme(idRender) {
+  try { if (!inf.datos) inf.datos = await pedirJSON("informe.json", estado.meta.generado); }
+  catch (e) { const c = document.getElementById("inf-bloque"); if (c) c.textContent = "Todavía no hay ediciones publicadas del informe."; return; }
+  if (idRender !== estado.renderId || !document.getElementById("inf-bloque")) return;
+  inf.e = 0; inf.k = 0;
+  infPintar();
+  const ir = (k) => { const n = inf.datos.ediciones[inf.e].paginas.length; inf.k = Math.max(0, Math.min(n - 1, k)); infPintar(); };
+  document.getElementById("contenido").addEventListener("click", (ev) => {
+    if (!document.getElementById("inf-bloque")) return;
+    if (ev.target.closest("#inf-ant")) ir(inf.k - 1);
+    else if (ev.target.closest("#inf-sig")) ir(inf.k + 1);
+    else { const m = ev.target.closest(".inf-mini"); if (m) ir(Number(m.dataset.k)); }
+  });
+  document.getElementById("contenido").addEventListener("change", (ev) => {
+    if (ev.target.id === "inf-ed") { inf.e = Number(ev.target.value); inf.k = 0; infPintar(); }
+  });
+  window.addEventListener("keydown", (ev) => {
+    if (!document.getElementById("inf-bloque") || ["INPUT", "SELECT", "TEXTAREA"].includes(ev.target.tagName)) return;
+    if (ev.key === "ArrowRight") ir(inf.k + 1); else if (ev.key === "ArrowLeft") ir(inf.k - 1);
+  });
+}
+
 // ---------- Render ----------
 function rutaActual() {
   const [camino, query] = location.hash.replace(/^#\/?/, "").split("?");
@@ -2891,6 +2943,7 @@ async function render() {
     if (ruta.tema === "deficit") activarDeficit(id, ruta.query);
     if (ruta.tema === "mip") activarMip(id, ruta.query);
     if (ruta.tema === "nowcast") activarNowcast(id, ruta.query);
+    if (ruta.tema === "informe") activarInforme(id, ruta.query);
     Promise.all([activarCompuestos(id), activarRevisiones(id)]).then(() => {
       if (ruta.grafico && id === estado.renderId) document.getElementById(`g-${ruta.grafico}`)?.scrollIntoView({ block: "start" });
     });

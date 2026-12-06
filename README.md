@@ -1,5 +1,18 @@
 # Datos Economicos
 
+## Mapa del proyecto (qué hay y dónde)
+
+| Carpeta / archivo | Para qué sirve |
+|---|---|
+| `docs/monitor/` | **El Monitor (el HTML).** Es lo que se publica en la web. `index.html` + `app.js` + `styles.css`; sus datos están en `docs/monitor/data/`. La pestaña «Informe mensual» lee `docs/monitor/informe/` (láminas en imagen, PDF y PowerPoint de cada edición). |
+| `informe_mensual/` | **La fábrica del informe mensual.** Código que arma el PDF y el PowerPoint. Lo que genera queda en `informe_mensual/salida/` y se copia al Monitor con `publicar_monitor.py`. Ver su `README.md`. |
+| `data_pipeline/` y `app/` | Descarga y procesa los datos (Banco Central, INE, FRED…) y genera los archivos del Monitor (`app/exportar_monitor.py`). |
+| `data/` | Datos descargados (histórico) que usa el pipeline. |
+| `actualizar.command` | Doble clic: actualiza todos los datos. |
+| `ver_monitor.command` | Doble clic: abre el Monitor y el informe en tu navegador, solo en tu computador. |
+
+Los archivos que importan para leer son: **`informe_mensual/salida/AAAA-MM/Panorama_Economico_AAAA-MM.pdf`** (y `.pptx`) y la pestaña «Informe mensual» del Monitor.
+
 Dashboard económico automático para Chile: series oficiales del Banco Central (TPM, IPC, desempleo, IMACEC) + cotización en vivo (IPSA, tipo de cambio).
 
 ## Setup local

@@ -287,3 +287,19 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .pais-cl { background: var(--accent-suave); color: var(--accent); }
 .pais-us { background: rgba(232, 193, 90, 0.16); color: var(--igual); }
 .evento { width: 176px; }
+
+/* Informe mensual */
+.inf-barra { align-items: center; gap: 14px; flex-wrap: wrap; }
+.inf-descargas { margin-left: auto; }
+.inf-visor { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.inf-lamina { flex: 1; min-width: 0; width: 100%; height: auto; border: 1px solid var(--border, #2a3142); border-radius: 8px; background: #fff; }
+.inf-nav { flex: 0 0 auto; width: 40px; height: 64px; border-radius: 8px; border: 1px solid var(--border, #2a3142); background: transparent; color: inherit; font-size: 28px; cursor: pointer; }
+.inf-nav:disabled { opacity: 0.3; cursor: default; }
+.inf-pie { margin-top: 8px; }
+.inf-aviso { opacity: 0.6; }
+.inf-miniaturas { display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 10px; }
+.inf-mini { position: relative; flex: 0 0 auto; width: 132px; padding: 0; border: 2px solid transparent; border-radius: 6px; background: transparent; cursor: pointer; }
+.inf-mini img { display: block; width: 100%; height: auto; border-radius: 4px; background: #fff; }
+.inf-mini span { position: absolute; right: 4px; bottom: 4px; padding: 0 5px; font-size: 11px; background: rgba(0, 0, 0, 0.65); color: #fff; border-radius: 4px; }
+.inf-mini[aria-current] { border-color: var(--accent, #7c8ff0); }
+@media (max-width: 640px) { .inf-nav { width: 28px; height: 48px; font-size: 22px; } .inf-descargas { margin-left: 0; } .inf-mini { width: 96px; } }

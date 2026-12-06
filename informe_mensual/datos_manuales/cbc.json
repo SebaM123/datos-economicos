@@ -1,0 +1,18 @@
+{
+  "fuente": "Corporación de Bienes de Capital (CBC), Catastro de inversión: reporte público de Power BI y nota del blog «Perspectivas de inversión en Chile hacia 2027» (19-11-2026)",
+  "url_nota": "https://home.cbc.cl/noticias",
+  "corte": "2026-09-30",
+  "capturado": "2026-12-05",
+  "unidad": "millones de dólares, ajustados por tipo de cambio e IPC (cifras de la CBC)",
+  "nota": "Total anual de la «inversión estimada» de proyectos con cronograma definido, por año. 2017-2025 son estimaciones de lo ejecutado según el catastro al corte; 2026 y 2027 son proyecciones. Valores leídos de las etiquetas del gráfico oficial; 2025, 2026 y 2027 verificados contra el texto de la nota (2027 es 5,8% menor que el máximo de 2025). Se actualiza a mano cada trimestre, cuando la CBC publica un nuevo catastro (febrero, mayo, agosto y noviembre aproximadamente).",
+  "inversion_estimada": {"2017": 18428, "2018": 18804, "2019": 21248, "2020": 19471, "2021": 23976, "2022": 23778, "2023": 19998, "2024": 20791, "2025": 26072, "2026": 24742, "2027": 24549},
+  "sectores_2027": {"Energía": 7443, "Minería": 7142, "Obras públicas": 4782, "Inmobiliario": 2495},
+  "cartera_quinquenal": [
+    {"corte": "2026-03-31", "periodo": "2026-2030", "monto": 87702, "proyectos": 853, "fuente": "CBC (nota 1T 2026, citada por CNN Chile)"},
+    {"corte": "2026-06-30", "periodo": "2026-2030", "monto": 95149, "proyectos": 921, "fuente": "CBC (Panorama de Inversiones 2T 2026, citado por Emol 31-08-2026)"}
+  ],
+  "comentarios_cbc": {
+    "2026-06": "La inversión proyectada para 2026 está ~20% sobre el promedio de 10 años y 3,5% bajo lo estimado para 2025. Minería y Energía suben de ~52% del total en 2016 a 64% en 2026.",
+    "2026-09": "2027 sería similar a 2026 y 5,8% menor que el máximo de 2025, pero sobre el promedio de 10 años. Minería modera su participación por cambios en cronogramas de inicio de construcción; desde 2028 se espera que vuelva a concentrar más inversión."
+  }
+}
