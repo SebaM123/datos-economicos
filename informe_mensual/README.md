@@ -16,6 +16,13 @@ cd informe_mensual
 Antes de congelar, correr el pipeline del Monitor (`app/exportar_monitor.py`) para que `docs/monitor/data` esté al día.
 Dependencias: `pip install -r requirements.txt` (python-pptx, matplotlib, pandas, numpy).
 
+## Automático (GitHub Actions)
+
+`.github/workflows/informe_mensual.yml` arma y publica la edición sola: corre del 9 al 20 de cada mes y construye la edición del mes en cuanto el IPC del mes anterior está en el Monitor
+(`decidir_edicion.py`); si la edición ya existe, termina sin hacer nada. Congela los datos, arma PDF y PowerPoint, los publica en la pestaña «Informe mensual» y hace commit. Se puede lanzar a mano desde la
+pestaña Actions de GitHub («Run workflow», con mes opcional y la casilla «forzar»). Necesita el secreto `FRED_API_KEY`, que ya usa el resto del proyecto.
+Lo único manual: actualizar `datos_manuales/cbc.json` cada trimestre (ver más abajo); si se olvida, la lámina del catastro muestra su fecha de corte.
+
 ## Estructura
 
 | Carpeta | Contenido |

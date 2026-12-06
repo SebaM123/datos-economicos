@@ -1,0 +1,69 @@
+name: Informe mensual
+
+on:
+  schedule:
+    # Del 9 al 20 de cada mes, 10:30 hora de Chile en verano (13:30 UTC). El IPC sale hacia el día 8: si aún no está, se reintenta al día siguiente;
+    # cuando la edición del mes ya existe, las corridas siguientes terminan sin hacer nada.
+    - cron: "30 13 9-20 * *"
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: "Edición (AAAA-MM); vacío = mes actual"
+        required: false
+        default: ""
+      forzar:
+        description: "Armarla aunque ya exista o falte el IPC"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Mismo grupo que «Actualizar datos»: nunca corren a la vez, así no se pisan los push.
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  informe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Decidir si corresponde armar la edición
+        id: portero
+        env:
+          MES: ${{ inputs.mes }}
+          FORZAR: ${{ inputs.forzar }}
+        run: python decidir_edicion.py
+        working-directory: informe_mensual
+
+      - name: Instalar dependencias
+        if: steps.portero.outputs.ejecutar == 'true'
+        run: pip install -r informe_mensual/requirements.txt
+
+      - name: Congelar datos y armar el informe (PDF y PowerPoint)
+        if: steps.portero.outputs.ejecutar == 'true'
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python construir.py --mes ${{ steps.portero.outputs.mes }} --congelar
+        working-directory: informe_mensual
+
+      - name: Publicar en el Monitor
+        if: steps.portero.outputs.ejecutar == 'true'
+        run: python publicar_monitor.py --mes ${{ steps.portero.outputs.mes }}
+        working-directory: informe_mensual
+
+      - name: Comitear la edición
+        if: steps.portero.outputs.ejecutar == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add informe_mensual/datos docs/monitor/informe docs/monitor/data/informe.json
+          git diff --cached --quiet && echo "Sin cambios" || git commit -m "Informe mensual ${{ steps.portero.outputs.mes }}"
+          git pull --rebase
+          git push
