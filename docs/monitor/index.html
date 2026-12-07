@@ -22,5 +22,19 @@
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <div id="app" aria-live="polite"><p class="cargando">Cargando datos…</p></div>
 <script type="module" src="app.js"></script>
+<script>
+  // Si el Monitor se abre como archivo (doble clic en index.html) el navegador bloquea la carga de los datos y la página queda en «Cargando datos…».
+  // Aviso claro en vez de una pantalla muerta; si es otro problema (sin internet), también se avisa tras unos segundos.
+  (function () {
+    function aviso() {
+      var app = document.getElementById("app");
+      if (!app || !app.querySelector(".cargando")) return;
+      app.innerHTML = location.protocol === "file:"
+        ? '<p class="error">Este archivo no se puede abrir con doble clic (el navegador bloquea la carga de los datos). Ábrelo con <b>ver_monitor.command</b> (en la carpeta del proyecto) o entra a <a href="https://sebam123.github.io/datos-economicos/monitor/">sebam123.github.io/datos-economicos/monitor/</a>.</p>'
+        : '<p class="error">El Monitor no terminó de cargar. Revisa tu conexión y recarga la página (Cmd+Shift+R).</p>';
+    }
+    if (location.protocol === "file:") aviso(); else setTimeout(aviso, 12000);
+  })();
+</script>
 </body>
 </html>
