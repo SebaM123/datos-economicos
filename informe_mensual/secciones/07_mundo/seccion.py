@@ -151,5 +151,47 @@ def lamina_chile(ctx):
     return Lamina(titulo=titulo, puntos=puntos, tablas=[t], fuente="Banco Central de Chile (cobre), FRED y Yahoo Finance. La clasificación favorable/desfavorable es una simplificación propia.")
 
 
+def lamina_china(ctx):
+    cli, conf = ctx.externo("china_indicador_lider").dropna(), ctx.externo("china_confianza_industria").dropna()
+    imp, exp = ctx.externo("china_importaciones").dropna(), ctx.externo("china_exportaciones").dropna()
+    viv = ctx.externo("china_vivienda_real").dropna()
+    cobre = ctx.serie("cobre_precio_interanual").dropna()
+    yi, ye, yv = _yoy(imp, 12), _yoy(exp, 12), _yoy(viv, 4)
+    meses_baja = 0
+    for a, b in zip(cli.values[::-1][:-1], cli.values[::-1][1:]):
+        if a < b:
+            meses_baja += 1
+        else:
+            break
+    f_cli = mes_anio(cli.index[-1].strftime("%Y-%m-%d")).split(" de")[0]
+    f_imp = mes_anio(imp.index[-1].strftime("%Y-%m-%d")).split(" de")[0]
+    bajo = cli.iloc[-1] < 100
+    titulo = (f"China: el indicador líder está {'bajo' if bajo else 'sobre'} su tendencia ({n(cli.iloc[-1], 1)}) y sus importaciones en dólares suben {n(yi.iloc[-1], 0)}% anual" if abs(yi.iloc[-1]) > 10
+              else f"China: el indicador líder de la OCDE está en {n(cli.iloc[-1], 1)} y sus importaciones en dólares varían {pct(yi.iloc[-1], signo=True)} anual")
+
+    def g1(ax):
+        G.preparar(ax, "China: indicador líder de la OCDE (100 = tendencia)")
+        x = ultimos(cli, 48)
+        ax.axhline(100, color=E.GRIS, ls="--", lw=1)
+        G.linea(ax, x, E.AZUL, "Indicador líder")
+        G.etiqueta_final(ax, x, E.AZUL, lambda v: n(v, 1), dy=-10)
+
+    def g2(ax):
+        G.preparar(ax, "China: importaciones y cobre (variación anual, %)")
+        G.cero(ax)
+        a, b = ultimos(yi, 24), ultimos(cobre, 24)
+        G.linea(ax, a, E.AZUL, "Importaciones de China (valor)"); G.linea(ax, b, E.AMBAR, "Precio del cobre")
+        ax.legend(loc="upper left", fontsize=8)
+
+    cobre_imp = cobre[cobre.index <= imp.index[-1]].iloc[-1]  # cobre del mismo mes que el último dato de importaciones
+    puntos = [
+        f"El indicador líder compuesto de la OCDE para China fue {n(cli.iloc[-1], 1)} en {f_cli} ({'bajo' if bajo else 'sobre'} 100, su tendencia), tras {meses_baja} meses seguidos de {'caída' if meses_baja else 'cambio'}; la confianza de la industria manufacturera, medida en encuestas, está en {n(conf.iloc[-1], 1)} (0 es neutral). Los precios reales de la vivienda cayeron {n(abs(yv.iloc[-1]), 1)}% anual en el trimestre {trim(viv.index[-1].strftime('%Y-%m-%d'))}.",
+        f"Las importaciones de China medidas en dólares crecieron {pct(yi.iloc[-1], signo=True)} anual en {f_imp} y las exportaciones {pct(ye.iloc[-1], signo=True)}. Es valor, no volumen: coincide con un cobre {pct(cobre_imp, signo=True)} anual ese mes, y estas series no permiten separar precio de cantidad.",
+        "Las señales se contradicen: el indicador líder y la vivienda apuntan a debilidad, el comercio en dólares a fortaleza. Faltan PIB, producción industrial, ventas minoristas y PMI: FRED discontinuó esas series y la copia del Buró Nacional de Estadísticas que agrega DBnomics está desactualizada desde marzo de 2026. China es el principal destino de las exportaciones chilenas.",
+    ]
+    return Lamina(titulo=titulo, puntos=puntos, graficos=[Grafico("", g1), Grafico("", g2)],
+                  fuente="OCDE, FMI/OCDE (estadísticas de comercio) y BIS, vía FRED, y Banco Central de Chile (cobre). El indicador líder es un resumen estadístico de señales adelantadas, no una medición del PIB.")
+
+
 def construir(ctx):
-    return [f(ctx) for f in (lamina_eeuu, lamina_tasas, lamina_mundo, lamina_chile)]
+    return [f(ctx) for f in (lamina_eeuu, lamina_tasas, lamina_mundo, lamina_china, lamina_chile)]

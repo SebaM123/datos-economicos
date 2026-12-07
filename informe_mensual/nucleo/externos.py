@@ -24,6 +24,13 @@ FRED = {  # id: (código FRED, nombre)
     "prod_industrial_eeuu": ("IPMANSICS", "Producción manufacturera de EE.UU. (índice)"),
     "brent_mensual": ("MCOILBRENTEU", "Petróleo Brent, promedio mensual (US$ por barril), historia larga", "2009-01-01"),
     "confianza_consumidor_eeuu": ("UMCSENT", "Confianza del consumidor de EE.UU. (U. de Michigan)"),
+    # China: FRED discontinuó el PIB, la producción industrial, las ventas minoristas y el IPC; estas son las series de China que siguen vigentes
+    "china_indicador_lider": ("CHNLOLITOAASTSAM", "China: indicador líder compuesto de la OCDE (100 = tendencia)", "2015-01-01"),
+    "china_confianza_industria": ("CHNBSCICP02STSAM", "China: confianza de la industria manufacturera (OCDE, encuesta)", "2015-01-01"),
+    "china_importaciones": ("XTIMVA01CNM667S", "China: importaciones de bienes, US$ (desestacionalizadas)", "2019-01-01"),
+    "china_exportaciones": ("XTEXVA01CNM667S", "China: exportaciones de bienes, US$ (desestacionalizadas)", "2019-01-01"),
+    "china_vivienda_real": ("QCNR628BIS", "China: precios reales de la vivienda (BIS, índice trimestral)", "2015-01-01"),
+    "china_yuan": ("DEXCHUS", "Yuan por dólar", "2023-01-01"),
 }
 YAHOO = {"euro_stoxx": ("^STOXX50E", "Euro Stoxx 50"), "nikkei": ("^N225", "Nikkei 225 (Japón)"), "shanghai": ("000001.SS", "Shanghai Composite (China)"), "emergentes": ("EEM", "ETF de bolsas emergentes (MSCI EM)")}
 

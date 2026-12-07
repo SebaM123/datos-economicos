@@ -16,7 +16,7 @@ SERIES = [
     "imacec_interanual", "imacec_no_minero_interanual", "imacec_minero_interanual", "ipc_mensual", "ipc_interanual", "ipc_subyacente_interanual", "ipp_interanual",
     "desempleo", "ocupados_interanual", "desocupados_interanual", "fuerza_trabajo_interanual", "masa_salarial_real_interanual", "remuneraciones_real_interanual",
     "tipo_cambio", "cobre_precio", "ipsa", "sp500", "vix", "tpm", "eee_pib_actual", "eee_pib_proximo", "eof_inflacion_12m", "eof_tpm_proxima_reunion",
-    "eof_tipo_cambio_7d", "eeuu_inflacion", "eeuu_desempleo", "eeuu_fed_limite_superior", "pib_real_interanual", "eeuu_empleo_no_agricola", "imacec_indice", "tpm_real", "imacec_minero_sa_mensual", "imacec_no_minero_sa_mensual", "eeuu_pce_interanual", "eeuu_pib_trimestral",
+    "eof_tipo_cambio_7d", "eeuu_inflacion", "eeuu_desempleo", "eeuu_fed_limite_superior", "pib_real_interanual", "eeuu_empleo_no_agricola", "imacec_indice", "tpm_real", "imacec_minero_sa_mensual", "imacec_no_minero_sa_mensual", "eeuu_pce_interanual", "eeuu_pib_trimestral", "cobre_precio_interanual",
 ]
 GRAFICOS = ["contribuciones_imacec"]
 
