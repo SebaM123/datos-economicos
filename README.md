@@ -1,17 +1,28 @@
 # Datos Economicos
 
+## El HTML: una sola entrada
+
+**El Monitor es el HTML que reúne todo** (indicadores, gráficos, calendario, informe mensual con PDF y PowerPoint):
+
+- En la web (también desde el celular): **https://sebam123.github.io/datos-economicos/monitor/** (la dirección sin `/monitor/` redirige ahí).
+- En tu computador: doble clic en `ver_monitor.command`.
+- Está en la carpeta **`docs/monitor/`**: `index.html` + `app.js` + `styles.css`; lo que muestra viene de `docs/monitor/data/` (indicadores) y `docs/monitor/informe/` (láminas, PDF y PowerPoint de cada edición del informe). Se llama `docs` solo porque GitHub Pages publica esa carpeta.
+
+Los otros HTML son antiguos y no hay que mantenerlos: `docs/clasico/` (el reporte anterior, se regenera solo) y `docs/index.html` (solo redirige al Monitor).
+
 ## Mapa del proyecto (qué hay y dónde)
 
-| Carpeta / archivo | Para qué sirve |
+| Carpeta / archivo | Qué es |
 |---|---|
-| `docs/monitor/` | **El Monitor (el HTML).** Es lo que se publica en la web. `index.html` + `app.js` + `styles.css`; sus datos están en `docs/monitor/data/`. La pestaña «Informe mensual» lee `docs/monitor/informe/` (láminas en imagen, PDF y PowerPoint de cada edición). |
-| `informe_mensual/` | **La fábrica del informe mensual.** Código que arma el PDF y el PowerPoint. Lo que genera queda en `informe_mensual/salida/` y se copia al Monitor con `publicar_monitor.py`. Ver su `README.md`. |
-| `data_pipeline/` y `app/` | Descarga y procesa los datos (Banco Central, INE, FRED…) y genera los archivos del Monitor (`app/exportar_monitor.py`). |
+| `docs/monitor/` | **El Monitor** (ver arriba). Es lo único que se publica y lo que importa. |
+| `informe_mensual/` | La fábrica del informe mensual: código que arma el PDF y el PowerPoint. Lo que genera queda en `informe_mensual/salida/` y se copia al Monitor con `publicar_monitor.py`. Ver su `README.md`. |
+| `app/` y `data_pipeline/` | Descargan y procesan los datos (Banco Central, INE, FRED…) y generan los archivos de `docs/monitor/data/` (`app/exportar_monitor.py`). |
 | `data/` | Datos descargados (histórico) que usa el pipeline. |
-| `actualizar.command` | Doble clic: actualiza todos los datos. |
-| `ver_monitor.command` | Doble clic: abre el Monitor y el informe en tu navegador, solo en tu computador. |
+| `.github/workflows/` | Las actualizaciones automáticas en la nube. |
+| `actualizar.command` / `actualizar.py` | Doble clic: **actualiza todo** (datos, Monitor e informe). |
+| `ver_monitor.command` | Doble clic: abre el Monitor en tu navegador, solo en tu computador. |
 
-Los archivos que importan para leer son: **`informe_mensual/salida/AAAA-MM/Panorama_Economico_AAAA-MM.pdf`** (y `.pptx`) y la pestaña «Informe mensual» del Monitor.
+Para leer el informe: la pestaña «Informe mensual» del Monitor, o `informe_mensual/salida/AAAA-MM/Panorama_Economico_AAAA-MM.pdf` (y `.pptx`).
 
 Dashboard económico automático para Chile: series oficiales del Banco Central (TPM, IPC, desempleo, IMACEC) + cotización en vivo (IPSA, tipo de cambio).
 

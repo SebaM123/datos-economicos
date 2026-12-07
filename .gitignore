@@ -8,3 +8,4 @@ __pycache__/
 # Informes de otros bancos usados solo como referencia de formato (no se publican)
 informe_mensual/referencias/
 informe_mensual/salida/
+.Rhistory

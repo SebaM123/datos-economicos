@@ -41,7 +41,7 @@ WORKFLOW_INFORME = "Informe mensual"
 MAX_INTENTOS = 5
 ESPERA_REINTENTO_S = 4 * 60
 URL_STREAMLIT = "https://datos-economicos-chile.streamlit.app"
-URL_HTML = "https://sebam123.github.io/datos-economicos/"
+URL_HTML = "https://sebam123.github.io/datos-economicos/monitor/"  # el Monitor: el HTML que reúne todo
 ESPERA_MAXIMA_S = 15 * 60
 SONDEO_S = 10
 
@@ -212,7 +212,7 @@ def main() -> None:
         correr_workflow(WORKFLOW_INFORME, ["forzar=true"] if args.forzar_informe else None)
     resumen(antes)
     resumen_informe()
-    print(f"\nListo. Dashboard:\n  {URL_STREAMLIT}\n  {URL_HTML}\n  Monitor: {URL_HTML}monitor/")
+    print(f"\nListo. Monitor (todo en un solo lugar):\n  {URL_HTML}\n  (versión Streamlit antigua: {URL_STREAMLIT})")
     print("(GitHub Pages y Streamlit pueden tardar uno o dos minutos en reflejar el cambio.)")
 
 

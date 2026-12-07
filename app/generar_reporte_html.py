@@ -67,7 +67,7 @@ MESES_ES = [
 
 SERIES_TICKER = ["ipsa_indice_real", "tipo_cambio", "sp500", "tpm"]
 
-SALIDA_PATH = Path(__file__).resolve().parent.parent / "docs" / "index.html"
+SALIDA_PATH = Path(__file__).resolve().parent.parent / "docs" / "clasico" / "index.html"
 
 ESTILO = """
 <style>
