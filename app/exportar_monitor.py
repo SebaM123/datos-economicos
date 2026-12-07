@@ -956,6 +956,16 @@ def generar() -> None:
             comentarios.append({"titulo": titulo, "texto": texto})
     _escribir(SALIDA / "comentarios.json", comentarios)
 
+    # Estimaciones propias (IMACEC, IPC, catastro CBC): reemplazan las proyecciones ARIMA y alimentan el bloque de inversión. Si fallan, queda la ARIMA ya escrita.
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "informe_mensual"))
+        from estimaciones import para_monitor
+        para_monitor.construir()
+        print("  (estimaciones propias: IMACEC, IPC y catastro CBC)")
+    except Exception as error:
+        print(f"  (estimaciones propias fallaron, queda la ARIMA: {type(error).__name__}: {error})")
+
     _escribir(SALIDA / "meta.json", {"generado": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
     print(f"Monitor: {len(resumenes)} series exportadas a {SALIDA}")
 

@@ -2725,12 +2725,17 @@ function htmlNowcast() {
     <div class="grafico-compuesto" id="nwc-importaciones" style="height:300px" role="img" aria-label="Importaciones de bienes de capital"></div>
     <h2 class="subtitulo" style="margin-top:28px">Cómo cerraría el año, frente al consenso</h2>
     <div class="grafico-compuesto" id="nwc-cierre" style="height:320px" role="img" aria-label="Crecimiento anual de la FBCF y estimación del cierre"></div>
+    <h2 class="subtitulo" style="margin-top:28px">Lo que viene: el catastro de proyectos de la CBC</h2>
+    <p class="callout" id="nwc-cbc-resumen" hidden></p>
+    <div class="grafico-compuesto" id="nwc-cbc-sectores" style="height:340px" role="img" aria-label="Inversión estimada del catastro de la CBC por sector y año"></div>
+    <div class="grafico-compuesto" id="nwc-cbc-crec" style="height:300px" role="img" aria-label="Crecimiento anual del catastro de la CBC y de la inversión publicada"></div>
+    <p class="bloque-nota" id="nwc-cbc-nota"></p>
     <h2 class="subtitulo" style="margin-top:28px">Cuánto se ha equivocado el método (backtest)</h2>
     <p class="bloque-nota" style="margin-top:0">Error típico (RMSE, en puntos porcentuales de la variación anual) que habría tenido cada método estimando en tiempo real entre 2013 y hoy, sin los trimestres de la pandemia, según cuántos meses de importaciones del trimestre se conocían. «Ingenuo» es repetir la variación del trimestre anterior.</p>
     <div class="tabla-ancha" id="nwc-backtest"></div>
     <details class="glosario"><summary>Cómo se calcula y qué limitaciones tiene</summary><dl>
       <div><dt>Qué es un nowcast</dt><dd>Es la estimación del presente: el Banco Central publica la inversión del trimestre unas 7 semanas después de que termina, pero las importaciones de bienes de capital se conocen a las pocas semanas. Como la inversión en maquinaria y equipos se mueve casi igual que esas importaciones, se usan para estimar el trimestre antes de que salga el dato oficial.</dd></div>
-      <div><dt>Los tres modelos</dt><dd><b>Maquinaria y equipos:</b> variación anual de las importaciones de capital de los meses conocidos del trimestre (correlación de 0,95 con la inversión en maquinaria). <b>FBCF total:</b> importaciones más la variación del trimestre anterior. <b>Construcción y obras:</b> repite el trimestre anterior, porque las importaciones no la explican y nada de lo que usamos hasta ahora le gana a esa regla. Falta incorporar el catastro de proyectos del CBC, los despachos de cemento y los permisos de edificación.</dd></div>
+      <div><dt>Los tres modelos</dt><dd><b>Maquinaria y equipos:</b> variación anual de las importaciones de capital de los meses conocidos del trimestre (correlación de 0,95 con la inversión en maquinaria). <b>FBCF total:</b> importaciones más la variación del trimestre anterior. <b>Construcción y obras:</b> repite el trimestre anterior, porque las importaciones no la explican y nada de lo que usamos hasta ahora le gana a esa regla. El catastro de proyectos de la CBC se muestra aparte, como contraste para los próximos años. Faltan los despachos de cemento y los permisos de edificación.</dd></div>
       <div><dt>La banda</dt><dd>Es de 80%: la estimación ± 1,28 veces el error típico del backtest para esa cantidad de meses conocidos. Con un solo mes de importaciones la banda es ancha; se angosta cuando se conocen dos o tres meses. Es una banda histórica, no una garantía: si cambia la relación entre importaciones e inversión, el error puede ser mayor.</dd></div>
       <div><dt>Un mes es ruidoso</dt><dd>Las importaciones de un mes pueden saltar por pedidos grandes o por la base de comparación (por ejemplo, octubre de 2025 fue inusualmente alto). Por eso el modelo con un solo mes también mira la variación del trimestre anterior y no confía ciegamente en el último dato.</dd></div>
       <div><dt>Cierre del año</dt><dd>Suma los trimestres ya publicados de este año con la estimación del trimestre en curso y la compara con el año anterior. Como la serie es encadenada, la suma de trimestres es una aproximación del dato anual oficial.</dd></div>
@@ -2763,7 +2768,7 @@ function nwcPintar() {
     tarj(`Estimación ${nwcTrim(n.trimestre)}`, nwcPct(f.central), `banda 80%: ${nwcPct(f.p10)} a ${nwcPct(f.p90)} · ${mesesTxt}`),
     tarj(`Cierre de ${anio} (estimado)`, cf ? nwcPct(cf.central) : "—", cf ? `banda 80%: ${nwcPct(cf.p10)} a ${nwcPct(cf.p90)}` : ""),
     ce[String(anio)] ? tarj(`Consenso (EEE) para ${anio}`, nwcPct(ce[String(anio)].valor), `${cf ? `${numero(Math.abs(cf.central - ce[String(anio)].valor), 1)} pp ${cf.central < ce[String(anio)].valor ? "bajo" : "sobre"} el consenso` : ""} · encuesta de ${MESES[Number(ce[String(anio)].mes.slice(5, 7)) - 1]} ${ce[String(anio)].mes.slice(0, 4)}`) : "",
-    ce[String(anio + 1)] ? tarj(`Consenso (EEE) para ${anio + 1}`, nwcPct(ce[String(anio + 1)].valor), "Todavía sin estimación propia: requiere el catastro de proyectos") : "",
+    ce[String(anio + 1)] ? tarj(`Consenso (EEE) para ${anio + 1}`, nwcPct(ce[String(anio + 1)].valor), "Estimación propia con el catastro de la CBC: ver más abajo") : "",
   ].join("");
   const r = document.getElementById("nwc-resumen"); r.hidden = false;
   const brecha = cf && ce[String(anio)] ? cf.central - ce[String(anio)].valor : null;
@@ -2823,11 +2828,40 @@ function nwcPintar() {
     <thead><tr><th scope="col">Componente</th><th scope="col">0 meses</th><th scope="col">1 mes</th><th scope="col">2 meses</th><th scope="col">3 meses</th><th scope="col">Modelo</th></tr></thead><tbody>${["fm", "f", "fc"].map(fila).join("")}</tbody></table>
     <p class="bloque-nota">Error del método (entre paréntesis, el de repetir el trimestre anterior), en puntos porcentuales, ${tb.f["1"].n} trimestres evaluados. La construcción no mejora con las importaciones: por eso usa la regla simple.</p>`;
   document.getElementById("nwc-nota").textContent = `Fuente: Banco Central de Chile (FBCF real trimestral de las cuentas nacionales, importaciones mensuales de bienes de capital en US$ CIF y Encuesta de Expectativas Económicas); cálculo propio, actualizado ${d.descargado}. Último mes de importaciones: ${MESES[Number(d.ultimo_mes_importaciones.slice(5, 7)) - 1]} ${d.ultimo_mes_importaciones.slice(0, 4)}. `
-    + "Es una estimación estadística, no un pronóstico oficial ni una recomendación de inversión. Próxima mejora: incorporar el catastro de proyectos de la Corporación de Bienes de Capital (CBC) para la construcción y para el escenario de 1 a 3 años.";
+    + "Es una estimación estadística, no un pronóstico oficial ni una recomendación de inversión. El bloque del catastro usa datos de la Corporación de Bienes de Capital (CBC).";
+  nwcPintarCbc(tip, ejeY);
+}
+
+const NWC_COLORES_SECTOR = { "Energía": "#e8a33a", "Minería": "#7c8ff0", "Obras Públicas": "#5ec4c4", "Inmobiliario": "#d96a8a", "Industrias": "#9a7fd1", "Tecnología": "#5fd38d", "Puertos": "#a0a7b4" };
+
+function nwcPintarCbc(tip, ejeY) {
+  const e = nwc.estim, cont = document.getElementById("nwc-cbc-sectores");
+  if (!e || !e.cbc || !cont) { if (cont) cont.textContent = "El catastro de la CBC no está disponible por ahora."; return; }
+  const c = e.cbc, sect = c.sectores_por_anio, anios = Object.keys(sect).sort(), ult = Number(c.corte.slice(0, 4));
+  const nombres = Object.keys(sect[anios[anios.length - 1]]).sort((a, b) => sect[anios[anios.length - 1]][b] - sect[anios[anios.length - 1]][a]);
+  nwcGrafico("nwc-cbc-sectores").setOption({
+    animation: false, grid: { left: 56, right: 20, top: 68, bottom: 30 }, legend: { top: 0, textStyle: { color: css("--muted") } },
+    tooltip: tip((ps) => { const t = ps.reduce((s2, p) => s2 + (p.value || 0), 0); return `<b>${ps[0].axisValue}${Number(ps[0].axisValue) >= ult ? " (proyección de la CBC)" : ""}</b><br>${ps.map((p) => `${p.marker} ${esc(p.seriesName)}: <b>US$${numero(p.value, 0)} mill.</b>`).join("<br>")}<br>Total: <b>US$${numero(t, 0)} mill.</b>`; }),
+    xAxis: { type: "category", data: anios, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--border-fuerte") } }, axisLabel: { color: css("--muted") } },
+    yAxis: { type: "value", splitLine: { lineStyle: { color: css("--border") } }, axisLabel: { color: css("--muted"), formatter: (v) => numero(v / 1000, 0) + " mil" } },
+    series: nombres.map((n) => ({ name: n, type: "bar", stack: "t", itemStyle: { color: NWC_COLORES_SECTOR[n] || "#888" }, data: anios.map((a) => (sect[a][n] === undefined ? null : sect[a][n])) })),
+  }, true);
+  const aniosAll = [...new Set([...Object.keys(c.g_cbc), ...Object.keys(c.g_fbcf)])].sort();
+  nwcGrafico("nwc-cbc-crec").setOption({
+    animation: false, grid: { left: 50, right: 20, top: 34, bottom: 30 }, legend: { top: 0, textStyle: { color: css("--muted") } },
+    tooltip: tip((ps) => `<b>${ps[0].axisValue}</b><br>${ps.filter((p) => p.value !== null && p.value !== undefined).map((p) => `${p.marker} ${esc(p.seriesName)}: <b>${nwcPct(p.value)}</b>`).join("<br>")}`),
+    xAxis: { type: "category", data: aniosAll, axisTick: { show: false }, axisLine: { lineStyle: { color: css("--border-fuerte") } }, axisLabel: { color: css("--muted") } }, yAxis: ejeY,
+    series: [{ name: "Catastro de la CBC (inversión estimada)", type: "bar", itemStyle: { color: "#e8a33a" }, data: aniosAll.map((a) => (c.g_cbc[a] === undefined ? null : c.g_cbc[a])), markLine: { silent: true, symbol: "none", lineStyle: { color: css("--muted"), width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } },
+      { name: "Inversión publicada (FBCF)", type: "bar", itemStyle: { color: "#7c8ff0" }, data: aniosAll.map((a) => (c.g_fbcf[a] === undefined ? null : c.g_fbcf[a])) }],
+  }, true);
+  const r = document.getElementById("nwc-cbc-resumen"); r.hidden = false;
+  const sig = c.anio_sig, ps = c.pred_sig, v = (x) => nwcPct(x);
+  r.textContent = `El catastro de la CBC prevé que la inversión de grandes proyectos ${c.g_cbc[String(ult)] < 0 ? "baje" : "suba"} ${numero(Math.abs(c.g_cbc[String(ult)]), 1)}% en ${ult} y ${c.g_cbc[String(sig)] < 0 ? "baje" : "suba"} ${numero(Math.abs(c.g_cbc[String(sig)]), 1)}% en ${sig}. Históricamente, ese ritmo se ha asociado a una inversión total (FBCF) que crece entre ${v(Math.min(ps.todos, ps.sin_pandemia))} y ${v(Math.max(ps.todos, ps.sin_pandemia))} en ${sig} (banda de ±${numero(c.banda, 1)} pp): es una orientación, no una estimación precisa, porque solo hay siete años para comparar.`;
+  document.getElementById("nwc-cbc-nota").textContent = `Fuente: Corporación de Bienes de Capital (CBC), catastro con corte al ${c.corte.split("-").reverse().join("-")}, millones de dólares ajustados por tipo de cambio e IPC. Solo incluye grandes proyectos con cronograma definido (energía, minería, obras públicas, inmobiliario, industria, tecnología y puertos); ${ult} y ${sig} son proyecciones de la CBC. La relación con la FBCF se ajusta con todos los años (${v(ps.todos)} para ${sig}) y sin la pandemia (${v(ps.sin_pandemia)}); la correlación es de ${numero(c.ajustes.todos.corr, 2)} y ${numero(c.ajustes.sin_pandemia.corr, 2)}. Se actualiza a mano cuando la CBC publica un nuevo catastro (febrero, mayo, agosto y noviembre).`;
 }
 
 async function activarNowcast(idRender, query) {
-  try { if (!nwc.datos) nwc.datos = await pedirJSON("nowcast_inversion.json", estado.meta.generado); }
+  try { if (!nwc.datos) nwc.datos = await pedirJSON("nowcast_inversion.json", estado.meta.generado); if (!nwc.estim) nwc.estim = await pedirJSON("estimaciones.json", estado.meta.generado).catch(() => null); }
   catch (e) { const c = document.getElementById("nowcast-bloque"); if (c) c.textContent = "No se pudieron cargar los datos del nowcast."; return; }
   if (idRender !== estado.renderId || !document.getElementById("nwc-historia")) return;
   nwc.g = {};
