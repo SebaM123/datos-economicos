@@ -81,6 +81,19 @@ jobs:
         run: python nowcast_inversion.py
         working-directory: data_pipeline
 
+      - name: Traer la canasta del IPC por división (Banco Central)
+        continue-on-error: true
+        env:
+          BCCH_USER: ${{ secrets.BCCH_USER }}
+          BCCH_PASSWORD: ${{ secrets.BCCH_PASSWORD }}
+        run: python fetch_ipc_canasta.py
+        working-directory: data_pipeline
+
+      - name: Leer los productos destacados del boletín del IPC (INE)
+        continue-on-error: true
+        run: python fetch_ipc_productos.py
+        working-directory: data_pipeline
+
       - name: Traer balance fiscal (Banco Central)
         continue-on-error: true
         env:

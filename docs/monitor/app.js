@@ -799,7 +799,8 @@ function htmlPestana(id) {
     : seccion && seccion.tipo === "deficit" ? htmlDeficit()
     : seccion && seccion.tipo === "mip" ? htmlMip()
     : seccion && seccion.tipo === "informe" ? htmlInforme()
-    : seccion && seccion.tipo === "nowcast" ? htmlNowcast() : "";
+    : seccion && seccion.tipo === "nowcast" ? htmlNowcast()
+    : tema && tema.id === "precios" ? htmlCanasta() : "";
   return `${cabecera}${tarjetas}${htmlBloquesGraficos(entrada.graficos)}${masIndicadores}${extra}`;
 }
 
@@ -2873,6 +2874,105 @@ async function activarNowcast(idRender, query) {
   nwcPintar();
 }
 
+// ---------- Precios: de dónde viene el IPC (canasta por división) ----------
+const can = { datos: null, prod: null, mes: null, modo: "m", g: {} };
+
+function htmlCanasta() {
+  return `<section class="bloque" id="canasta-bloque" aria-label="De dónde viene el IPC">
+    <h2 class="subtitulo" style="margin-top:28px">De dónde viene el número del IPC</h2>
+    <p class="bloque-nota" id="can-intro" style="margin-top:0">Cargando la canasta…</p>
+    <div class="comp-controles">
+      <label class="pob-etq">Mes <select id="can-mes" class="buscador-chico" style="flex:0 0 auto;max-width:200px"></select></label>
+      <div class="rangos" id="can-modo" role="group" aria-label="Período de la incidencia"><button type="button" data-modo="m">En el mes</button><button type="button" data-modo="12m">En 12 meses</button></div>
+    </div>
+    <p class="callout" id="can-resumen" hidden></p>
+    <div class="grafico-compuesto" id="can-inc" style="height:420px" role="img" aria-label="Incidencia de cada división en la variación del IPC"></div>
+    <div class="tabla-ancha" id="can-tabla"></div>
+    <h2 class="subtitulo" style="margin-top:28px">Los productos que más movieron el índice</h2>
+    <div id="can-prod"></div>
+    <details class="glosario"><summary>Cómo leer esto</summary><dl>
+      <div><dt>Ponderación</dt><dd>Cuánto pesa cada división en el gasto de los hogares según la Encuesta de Presupuestos Familiares (la actual, 2021-2022, rige desde 2024). Se mantiene fija hasta que el INE renueva la canasta, lo que hace cada cinco años. Los ponderadores por producto no se publican como datos abiertos: solo los de las 13 divisiones.</dd></div>
+      <div><dt>Incidencia</dt><dd>Cuántos puntos porcentuales aportó la división a la variación del IPC: depende de cuánto subió su precio y de cuánto pesa. Las incidencias de todas las divisiones suman la variación del IPC general (con una diferencia de redondeo). Una división puede subir mucho y aportar poco si pesa poco, o al revés.</dd></div>
+      <div><dt>Productos destacados</dt><dd>Cada boletín del INE nombra los productos que más subieron y bajaron el índice ese mes, con su variación y su incidencia. El INE solo mantiene en su sitio los últimos tres boletines, así que el historial parte en septiembre de 2026 y se completa solo cada mes.</dd></div>
+    </dl></details>
+    <p class="bloque-nota" id="can-nota"></p>
+  </section>`;
+}
+
+function canGrafico(id) {
+  const el = document.getElementById(id);
+  if (!can.g[id]) {
+    can.g[id] = echarts.init(el, null, { renderer: "canvas" });
+    const o = new ResizeObserver(() => can.g[id].resize()); o.observe(el);
+    estado.graficos.push({ grafico: can.g[id], observador: o });
+  }
+  return can.g[id];
+}
+
+const CAN_MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const canNombreMes = (iso) => `${CAN_MESES[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+const canPp = (v) => (v === null || v === undefined ? "—" : `${v < 0 ? "−" : v > 0 ? "+" : ""}${numero(Math.abs(v), 2)} pp`);
+const canPct = (v, d = 1) => (v === null || v === undefined ? "—" : `${v < 0 ? "−" : v > 0 ? "+" : ""}${numero(Math.abs(v), d)}%`);
+
+function canPintar() {
+  const d = can.datos, m = d.meses.find((x) => x.mes === can.mes), modo = can.modo;
+  document.querySelectorAll("#can-modo button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === modo)));
+  const campo = modo === "m" ? "inc_m" : "inc_12m", varc = modo === "m" ? "var_m" : "var_12m", g = m.general[varc];
+  const filas = d.divisiones.map((dv) => ({ ...dv, ...m.divisiones[dv.id] })).filter((f) => f[campo] !== null).sort((a, b) => b[campo] - a[campo]);
+  const periodo = modo === "m" ? "en el mes" : "en los últimos 12 meses";
+  const suma = filas.reduce((s, f) => s + f[campo], 0);
+  const sube = filas.filter((f) => f[campo] > 0), baja = filas.filter((f) => f[campo] < 0);
+  const r = document.getElementById("can-resumen"); r.hidden = false;
+  r.textContent = `En ${canNombreMes(m.mes)} el IPC varió ${canPct(g)} ${periodo}. ${sube.length ? `Lo que más lo empujó fue ${sube[0].nombre.toLowerCase()} (${canPp(sube[0][campo])})` : ""}${sube[1] ? `, seguido de ${sube[1].nombre.toLowerCase()} (${canPp(sube[1][campo])})` : ""}${sube[2] ? ` y ${sube[2].nombre.toLowerCase()} (${canPp(sube[2][campo])})` : ""}. `
+    + (baja.length ? `Lo que más lo frenó: ${baja[baja.length - 1].nombre.toLowerCase()} (${canPp(baja[baja.length - 1][campo])}). ` : "")
+    + `Las 13 incidencias suman ${canPp(suma)}.`;
+  const ordenadas = [...filas].reverse();
+  canGrafico("can-inc").setOption({
+    animation: false, grid: { left: 190, right: 40, top: 10, bottom: 28 },
+    tooltip: pobTooltip((ps) => { const f = ordenadas[ps[0].dataIndex]; return `<b>${esc(f.nombre)}</b><br>Peso en la canasta: <b>${numero(f.peso, 1)}%</b><br>Variación del índice: <b>${canPct(f[varc])}</b><br>Incidencia: <b>${canPp(f[campo])}</b>`; }),
+    xAxis: { type: "value", splitNumber: 4, splitLine: { lineStyle: { color: css("--border") } }, axisLabel: { color: css("--muted"), formatter: (v) => numero(v, 2) } },
+    yAxis: { type: "category", data: ordenadas.map((f) => f.nombre), axisTick: { show: false }, axisLine: { lineStyle: { color: css("--border-fuerte") } }, axisLabel: { color: css("--text"), width: 175, overflow: "truncate" } },
+    series: [{ type: "bar", data: ordenadas.map((f) => ({ value: f[campo], itemStyle: { color: f[campo] >= 0 ? "#e8a33a" : "#5ec4c4" } })), label: { show: true, position: "right", color: css("--muted"), formatter: (p) => numero(p.value, 2) } }],
+  }, true);
+  document.getElementById("can-tabla").innerHTML = `<table class="tabla-datos izq"><caption class="solo-lectores">Peso, variación e incidencia por división</caption>
+    <thead><tr><th scope="col">División</th><th scope="col">Peso</th><th scope="col">Var. ${modo === "m" ? "mensual" : "12 meses"}</th><th scope="col">Incidencia</th></tr></thead>
+    <tbody>${filas.map((f) => `<tr><td>${esc(f.nombre)}</td><td class="num">${numero(f.peso, 1)}%</td><td class="num">${canPct(f[varc])}</td><td class="num">${canPp(f[campo])}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">IPC general</th><td class="num">100%</td><td class="num">${canPct(g)}</td><td class="num">${canPp(suma)}</td></tr></tfoot></table>`;
+  canProductos(m.mes);
+}
+
+function canProductos(mes) {
+  const cont = document.getElementById("can-prod"), pm = can.prod && can.prod.meses.find((x) => x.mes === mes);
+  if (!pm) {
+    cont.innerHTML = `<p class="bloque-nota">El detalle por producto de ${canNombreMes(mes)} no está guardado: el INE solo mantiene los últimos tres boletines en su sitio y el historial parte en ${can.prod ? canNombreMes(can.prod.meses[0].mes) : "septiembre de 2026"}. El detalle por división de arriba sí cubre todo el período.</p>`;
+    return;
+  }
+  const fila = (p) => `<tr><td>${esc(p.producto)}</td><td class="num">${canPct(p.var_m)}</td><td class="num">${canPp(p.incidencia)}</td><td class="num">${canPct(p.acumulado_anio)}</td></tr>`;
+  const arriba = pm.destacados.filter((p) => p.incidencia > 0), abajo = pm.destacados.filter((p) => p.incidencia < 0);
+  const tabla = (t, f) => `<table class="tabla-datos izq"><caption>${t}</caption><thead><tr><th scope="col">Producto</th><th scope="col">Var. mensual</th><th scope="col">Incidencia</th><th scope="col">Acum. en el año</th></tr></thead><tbody>${f.map(fila).join("")}</tbody></table>`;
+  const divs = pm.divisiones.filter((x) => x.texto).map((x) => `<details class="glosario"><summary>División ${x.division}: ${esc(x.nombre)}</summary><p class="bloque-nota" style="margin-top:6px">${esc(x.texto)}</p></details>`).join("");
+  cont.innerHTML = `<div class="tabla-ancha">${tabla("Los que más subieron el índice", arriba)}</div><div class="tabla-ancha" style="margin-top:14px">${tabla("Los que más lo bajaron", abajo)}</div>
+    ${divs ? `<h3 class="subtitulo" style="margin-top:20px">Lo que dice el INE por división</h3>${divs}` : ""}`;
+}
+
+async function activarCanasta(idRender) {
+  const intro = document.getElementById("can-intro");
+  try {
+    if (!can.datos) can.datos = await pedirJSON("ipc_canasta.json", estado.meta.generado);
+    if (!can.prod) can.prod = await pedirJSON("ipc_productos.json", estado.meta.generado).catch(() => null);
+  } catch (e) { if (intro) intro.textContent = "La composición del IPC no está disponible por ahora."; return; }
+  if (idRender !== estado.renderId || !document.getElementById("can-mes")) return;
+  can.g = {};
+  const meses = can.datos.meses.map((x) => x.mes).reverse();
+  if (!can.mes || !meses.includes(can.mes)) can.mes = meses[0];
+  document.getElementById("can-mes").innerHTML = meses.map((m) => `<option value="${m}" ${m === can.mes ? "selected" : ""}>${canNombreMes(m)}</option>`).join("");
+  document.getElementById("can-intro").textContent = `El IPC es el promedio de los precios de una canasta de bienes y servicios, donde cada división pesa según cuánto gastan los hogares en ella (${can.datos.canasta}). Elige un mes para ver qué divisiones explican la variación del índice.`;
+  document.getElementById("can-nota").textContent = `Fuente: Banco Central de Chile (índices y ponderadores por división, base ${can.datos.base}) y boletines mensuales del INE (productos destacados); incidencias de cálculo propio, que reproducen las del INE con una diferencia máxima de ${numero(can.datos.diferencia_max_pp ?? 0, 2)} pp en la variación mensual. Actualizado ${can.datos.descargado}.`;
+  document.getElementById("can-mes").addEventListener("change", (ev) => { can.mes = ev.target.value; canPintar(); });
+  document.getElementById("can-modo").addEventListener("click", (ev) => { const b = ev.target.closest("[data-modo]"); if (!b) return; can.modo = b.dataset.modo; canPintar(); });
+  canPintar();
+}
+
 // ---------- Informe mensual ----------
 const inf = { datos: null, e: 0, k: 0 };
 
@@ -2977,6 +3077,7 @@ async function render() {
     if (ruta.tema === "deficit") activarDeficit(id, ruta.query);
     if (ruta.tema === "mip") activarMip(id, ruta.query);
     if (ruta.tema === "nowcast") activarNowcast(id, ruta.query);
+    if (ruta.tema === "precios") activarCanasta(id);
     if (ruta.tema === "informe") activarInforme(id, ruta.query);
     Promise.all([activarCompuestos(id), activarRevisiones(id)]).then(() => {
       if (ruta.grafico && id === estado.renderId) document.getElementById(`g-${ruta.grafico}`)?.scrollIntoView({ block: "start" });
