@@ -42,6 +42,8 @@ def lamina_tabla(ctx, r):
     filas = [
         [f"PIB {a_actual}", f"{n(eee_a, 1)}%", _rango(r["pib"]["actual"], r["pib"]["banda_actual"])],
         [f"PIB {a_prox}", f"{n(eee_p, 1)}%", _rango(r["pib"]["siguiente"], r["pib"]["banda_siguiente"])],
+        *[[f"{NOMB[c]} {a}", "—", _rango(r["demanda"][c][k], r["demanda"][c]["banda_" + k])] for c, a, k in (("consumo_privado", a_actual, "actual"), ("consumo_privado", a_prox, "siguiente"), ("consumo_gobierno", a_actual, "actual"),
+                                                                                                                ("consumo_gobierno", a_prox, "siguiente"), ("exportaciones", a_actual, "actual"), ("exportaciones", a_prox, "siguiente"))],
         [f"Inflación (IPC) a diciembre de {a_actual}", "—", _rango(inf_["anual"][dic], inf_["banda"][dic])],
         [f"Inflación (IPC) a {mes_anio(f12.strftime('%Y-%m-%d')).replace(' de ', ' ')}", f"{n(inf_['eof'], 1)}%", _rango(inf_["anual"][f12], inf_["banda"][f12])],
         [f"Inversión (FBCF) {a_actual}", f"{n(cons[str(a_actual)]['valor'], 1)}%", f"{n(cierre['central'], 1)}%  ({n(cierre['p10'], 1)} a {n(cierre['p90'], 1)})"],
@@ -59,7 +61,7 @@ def lamina_tabla(ctx, r):
     if ctx.previa is not None:
         cols.insert(1, "Edición anterior"); anchos.insert(1, 1.4)
         filas = [[f[0], "—", f[1], f[2]] for f in filas]; res = [3]
-    t = Tabla("Consenso de mercado y estimación propia (variación anual)", cols, filas, anchos=anchos, resaltar_columnas=res, tam=11)
+    t = Tabla("Consenso de mercado y estimación propia (variación anual)", cols, filas, anchos=anchos, resaltar_columnas=res, tam=9.5)
     return Lamina(titulo=f"Estimamos PIB {pct(r['pib']['actual'], signo=True)} para {a_actual}, inflación de {pct(inf_['anual'][dic])} a diciembre y TPM estable", puntos=puntos, tablas=[t],
                   fuente="Banco Central de Chile (Encuestas de Expectativas Económicas y de Operadores Financieros) y estimaciones propias con datos hasta el último publicado.")
 
@@ -185,20 +187,94 @@ def lamina_tpm(ctx, r):
     return Lamina(titulo=titulo, puntos=puntos, graficos=[Grafico("", g1), Grafico("", g2)], fuente="Banco Central de Chile (TPM y Encuesta de Operadores Financieros); estimación propia. Banda: ±1,28 veces el error típico en períodos normales; no es un pronóstico de la decisión del Consejo.")
 
 
+def _tri(f):
+    f = pd.Timestamp(f)
+    return f"{(f.month - 1) // 3 + 1}T {f.year}"
+
+
+def _lamina_demanda(ctx, r, comps, titulo, extra):
+    d = r["demanda"]
+    a0 = d["anio"]
+    ult = d["ultimo_q"]
+
+    def grafico(comp, nombre):
+        c = d[comp]
+
+        def g(ax):
+            G.preparar(ax, f"{nombre}: variación anual por trimestre (%)")
+            G.cero(ax)
+            x = c["yoy_observado"].iloc[-10:]
+            G.linea(ax, x, E.AZUL, "Observado")
+            tray = c["proyectado"]
+            b = pd.Series(c["banda_q"])
+            ax.fill_between(tray.index, tray - b, tray + b, color=E.AMBAR, alpha=0.2, lw=0, label="Banda 80%")
+            y = pd.concat([x.iloc[-1:], tray])
+            ax.plot(y.index, y.values, color=E.AMBAR, lw=2.2, ls="--", label="Estimación")
+            ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.32), ncol=3, fontsize=8)
+        return Grafico("", g)
+
+    def rango(c, k):
+        v, b = d[c][k], d[c]["banda_" + k]
+        return f"{pct(v, signo=True)} ({n(v - b, 1)} a {n(v + b, 1)})"
+
+    def ult_q(c):
+        return pct(d[c]["yoy_observado"].iloc[-1], signo=True)
+
+    puntos = extra(d, a0, ult, rango, ult_q)
+    return Lamina(titulo=titulo(d, a0), puntos=puntos, graficos=[grafico(c, NOMB[c]) for c in comps],
+                  fuente="Banco Central de Chile (cuentas nacionales trimestrales, volumen encadenado) y estimación propia. Banda de 80%: ±1,28 veces el error típico histórico por horizonte; el anual se calcula con la suma de trimestres.")
+
+
+NOMB = {"consumo_privado": "Consumo privado", "consumo_gobierno": "Consumo del gobierno", "exportaciones": "Exportaciones", "importaciones": "Importaciones"}
+
+
+def lamina_consumo(ctx, r):
+    def titulo(d, a0):
+        c, g = d["consumo_privado"], d["consumo_gobierno"]
+        return f"Estimamos consumo privado de {pct(c['actual'], signo=True)} en {a0} y {pct(c['siguiente'], signo=True)} en {a0 + 1}; gasto del gobierno, {pct(g['actual'], signo=True)} y {pct(g['siguiente'], signo=True)}"
+
+    def puntos(d, a0, ult, rango, ult_q):
+        c, g = d["consumo_privado"], d["consumo_gobierno"]
+        return [
+            f"En el {_tri(ult)} el consumo privado varió {ult_q('consumo_privado')} anual y el del gobierno {ult_q('consumo_gobierno')}. Con el PIB que estimamos, {a0} cierra en {rango('consumo_privado', 'actual')} el privado y {rango('consumo_gobierno', 'actual')} el del gobierno.",
+            f"Para {a0 + 1}, la diferencia con el PIB vuelve a su promedio histórico: {rango('consumo_privado', 'siguiente')} el privado y {rango('consumo_gobierno', 'siguiente')} el público. Si el ritmo del último trimestre simplemente se repitiera, serían {pct(c['persistencia']['siguiente'], signo=True)} y {pct(g['persistencia']['siguiente'], signo=True)}.",
+            f"El consumo privado es el componente más difícil: en la evaluación no superó a repetir el último trimestre (ver lámina de evaluación), y la banda para {a0 + 1} es muy amplia. Conviene leer {pct(c['persistencia']['siguiente'], signo=True)} y {pct(c['siguiente'], signo=True)} como los dos extremos razonables.",
+        ]
+    return _lamina_demanda(ctx, r, ("consumo_privado", "consumo_gobierno"), titulo, puntos)
+
+
+def lamina_externo(ctx, r):
+    def titulo(d, a0):
+        x, m = d["exportaciones"], d["importaciones"]
+        return f"Estimamos exportaciones de {pct(x['actual'], signo=True)} en {a0} y {pct(x['siguiente'], signo=True)} en {a0 + 1}; importaciones, {pct(m['actual'], signo=True)} y {pct(m['siguiente'], signo=True)}"
+
+    def puntos(d, a0, ult, rango, ult_q):
+        x, m = d["exportaciones"], d["importaciones"]
+        return [
+            f"En el {_tri(ult)} las exportaciones de bienes y servicios variaron {ult_q('exportaciones')} anual y las importaciones {ult_q('importaciones')}. Estimamos {a0} en {rango('exportaciones', 'actual')} y {rango('importaciones', 'actual')}, respectivamente.",
+            f"Para {a0 + 1}: exportaciones {rango('exportaciones', 'siguiente')} e importaciones {rango('importaciones', 'siguiente')}. Con el ritmo del último trimestre repetido serían {pct(x['persistencia']['siguiente'], signo=True)} y {pct(m['persistencia']['siguiente'], signo=True)}.",
+            "Es un método estadístico simple: no incorpora el precio del cobre, el tipo de cambio ni la demanda de los socios comerciales, y las importaciones son el componente más volátil (error típico de varios puntos). Útil como referencia, no como pronóstico fino.",
+        ]
+    return _lamina_demanda(ctx, r, ("exportaciones", "importaciones"), titulo, puntos)
+
+
 def lamina_evaluacion(ctx, r):
     ei = r["inflacion"]["errores"]
     ep = r["pib"]["err_mensual"]
     rs = r["pib"]["resumen_backtest"]
     filas = []
-    for h in (1, 6, 12):
+    for h in (1, 12):
         filas.append([f"Inflación a {h} {'mes' if h == 1 else 'meses'}", f"{n(ei.loc[h, 'modelo_normal'], 2)}", f"{n(ei.loc[h, 'ingenuo_normal'], 2)}", f"{n(ei.loc[h, 'modelo'], 2)}"])
     filas.append(["Inflación a 12 meses: expectativa de operadores", f"{n(ei.attrs['eof_h12_normal'], 2)}", "—", f"{n(ei.attrs['eof_h12'], 2)}"])
-    for h in (1, 6, 12):
+    for h in (1, 12):
         filas.append([f"IMACEC a {h} {'mes' if h == 1 else 'meses'}", f"{n(ep.loc[h, 'modelo'], 2)}", f"{n(ep.loc[h, 'ingenuo'], 2)}", "—"])
     filas.append([f"PIB del año en curso (con datos a octubre; {rs['actual']['n']} años)", f"{n(rs['actual']['rmse'], 2)}", f"{n(rs['actual']['rmse_ing'], 2)}", "—"])
     filas.append([f"PIB del año siguiente (con datos a octubre; {rs['sig']['n']} años)", f"{n(rs['sig']['rmse'], 2)}", f"{n(rs['sig']['rmse_ing'], 2)}", "—"])
+    for c in ("consumo_privado", "consumo_gobierno", "exportaciones", "importaciones"):
+        b = r["demanda"][c]["backtest"]
+        filas.append([f"{NOMB[c]}: año en curso / siguiente (n = {b['actual']['n']} / {b['sig']['n']})", f"{n(b['actual']['rmse'], 1)} / {n(b['sig']['rmse'], 1)}", f"{n(b['actual']['rmse_ing'], 1)} / {n(b['sig']['rmse_ing'], 1)}", "—"])
     et = r["tpm"]["errores"]
-    for h in (1, 6, 12):
+    for h in (1, 12):
         filas.append([f"TPM a {h} {'mes' if h == 1 else 'meses'}", n(et.loc[h, "modelo_normal"], 2), n(et.loc[h, "ingenuo_normal"], 2), n(et.loc[h, "modelo"], 2)])
     ee = r["tpm"]["err_eof"]
     filas.append(["TPM, próxima reunión: expectativa de operadores (aprox.)", n(ee["eof"], 2), n(ee["ingenuo"], 2), "—"])
@@ -206,11 +282,12 @@ def lamina_evaluacion(ctx, r):
     puntos = [
         "Cada mes desde 2016 se reestimó el modelo solo con datos anteriores y se comparó con lo que ocurrió. La regla ingenua repite el último dato anual.",
         "Períodos normales: sin la pandemia en PIB, sin marzo de 2021 a septiembre de 2023 en inflación y sin marzo de 2020 a diciembre de 2023 en TPM. Con pocos años de evaluación del PIB, las bandas anuales son indicativas.",
+        "Consumo, gasto del gobierno y comercio exterior: cada año desde 2016 se reestimó con datos hasta el tercer trimestre; la regla ingenua repite el crecimiento del último trimestre. Son solo 7 años para el año en curso y 5 para el siguiente: el resultado es una pista, no una prueba.",
     ]
-    return Lamina(titulo="Nuestras estimaciones se evalúan contra lo que realmente ocurrió: son mejores que repetir el último dato", puntos=puntos, tablas=[t],
+    return Lamina(titulo="Las estimaciones superan a repetir el último dato en PIB, inflación y TPM; en demanda, el resultado es mixto", puntos=puntos, tablas=[t],
                   fuente="Cálculos propios con datos del INE y del Banco Central de Chile. Evaluación con datos ya revisados, no con los publicados en cada momento.")
 
 
 def construir(ctx):
     r = calcular(ctx)
-    return [lamina_tabla(ctx, r), lamina_pib(ctx, r), lamina_inflacion(ctx, r), lamina_tpm(ctx, r), lamina_evaluacion(ctx, r)]
+    return [lamina_tabla(ctx, r), lamina_pib(ctx, r), lamina_consumo(ctx, r), lamina_externo(ctx, r), lamina_inflacion(ctx, r), lamina_tpm(ctx, r), lamina_evaluacion(ctx, r)]

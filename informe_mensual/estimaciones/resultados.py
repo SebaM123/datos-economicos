@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 
+from estimaciones import demanda as dem
 from estimaciones import inflacion as inf
 from estimaciones import pib
 from estimaciones import tpm as tpm_
@@ -35,5 +36,12 @@ def calcular(ctx) -> dict:
     err_t = tpm_.errores(ctx.serie("tpm"), eof)
     r["tpm"] = {**{k: et[k] for k in ("origen", "tpm", "real", "media_real", "trayectoria", "datos")}, "errores": err_t, "err_eof": tpm_.error_expectativa(ctx.serie("tpm"), ctx.serie("eof_tpm_proxima_reunion")),
                 "banda": {f: Z80 * float(err_t.loc[h, "modelo_normal"]) for h, f in enumerate(et["trayectoria"].index, start=1)}}
+    cn = ctx.cuentas()
+    ed, bd = dem.estimar(cn, I), dem.backtest(cn, I)
+    r["demanda"] = {"ultimo_q": ed["ultimo_q"], "anio": ed["anio"], "pib_q": ed["pib_q"], "cn": cn}
+    for c in dem.NOMBRES:
+        tr = bd[c]["trimestral"]["rmse"]
+        r["demanda"][c] = {**ed[c], "backtest": bd[c], "banda_actual": Z80 * bd[c]["actual"]["rmse"], "banda_siguiente": Z80 * bd[c]["sig"]["rmse"],
+                           "banda_q": {f: Z80 * float(tr.get(h, tr.iloc[-1])) for h, f in enumerate(ed[c]["proyectado"].index, start=1)}}
     ctx._estimaciones = r
     return r

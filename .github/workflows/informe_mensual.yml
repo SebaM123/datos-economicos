@@ -50,6 +50,8 @@ jobs:
         if: steps.portero.outputs.ejecutar == 'true'
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          BCCH_USER: ${{ secrets.BCCH_USER }}
+          BCCH_PASSWORD: ${{ secrets.BCCH_PASSWORD }}
         run: python construir.py --mes ${{ steps.portero.outputs.mes }} --congelar
         working-directory: informe_mensual
 

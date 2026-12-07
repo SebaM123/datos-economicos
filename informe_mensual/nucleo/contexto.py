@@ -37,6 +37,11 @@ class Contexto:
         s = self.json("externos")[id_]
         return pd.Series([v for _, v in s["datos"]], index=pd.to_datetime([f for f, _ in s["datos"]]), name=id_, dtype=float)
 
+    def cuentas(self) -> pd.DataFrame:
+        """Cuentas nacionales trimestrales (volumen encadenado): una columna por componente del gasto, índice = inicio del trimestre."""
+        d = self.json("cuentas")
+        return pd.DataFrame({k: pd.Series([v for _, v in s["datos"]], index=pd.to_datetime([f for f, _ in s["datos"]]), dtype=float) for k, s in d.items()})
+
     def resumen(self, id_: str) -> dict:
         """Entrada de la serie en el índice del Monitor: último valor, valor previo, variación, etc."""
         for s in self.json("indice")["series"]:

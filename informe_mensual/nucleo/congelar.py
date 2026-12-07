@@ -42,6 +42,11 @@ def congelar(mes: str, directorio: Path | None = None) -> Path:
     if datos_ext:
         with gzip.open(destino / "externos.json.gz", "wt", encoding="utf-8") as f:
             json.dump(datos_ext, f, ensure_ascii=False, separators=(",", ":"))
+    from nucleo import cuentas
+    cn = cuentas.bajar()
+    if cn:
+        with gzip.open(destino / "cuentas.json.gz", "wt", encoding="utf-8") as f:
+            json.dump(cn, f, ensure_ascii=False, separators=(",", ":"))
     try:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=RAIZ, capture_output=True, text=True).stdout.strip()
     except Exception:
