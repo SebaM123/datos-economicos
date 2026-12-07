@@ -2730,6 +2730,9 @@ function htmlNowcast() {
     <p class="callout" id="nwc-cbc-resumen" hidden></p>
     <div class="grafico-compuesto" id="nwc-cbc-sectores" style="height:340px" role="img" aria-label="Inversión estimada del catastro de la CBC por sector y año"></div>
     <div class="grafico-compuesto" id="nwc-cbc-crec" style="height:300px" role="img" aria-label="Crecimiento anual del catastro de la CBC y de la inversión publicada"></div>
+    <h3 class="subtitulo" style="margin-top:22px">Cómo ha cambiado la proyección de cada año</h3>
+    <div class="grafico-compuesto" id="nwc-cbc-cortes" style="height:300px" role="img" aria-label="Inversión proyectada por la CBC para cada año, según el corte del catastro"></div>
+    <p class="bloque-nota" id="nwc-cbc-cortes-nota"></p>
     <p class="bloque-nota" id="nwc-cbc-nota"></p>
     <h2 class="subtitulo" style="margin-top:28px">Cuánto se ha equivocado el método (backtest)</h2>
     <p class="bloque-nota" style="margin-top:0">Error típico (RMSE, en puntos porcentuales de la variación anual) que habría tenido cada método estimando en tiempo real entre 2013 y hoy, sin los trimestres de la pandemia, según cuántos meses de importaciones del trimestre se conocían. «Ingenuo» es repetir la variación del trimestre anterior.</p>
@@ -2855,6 +2858,18 @@ function nwcPintarCbc(tip, ejeY) {
     series: [{ name: "Catastro de la CBC (inversión estimada)", type: "bar", itemStyle: { color: "#e8a33a" }, data: aniosAll.map((a) => (c.g_cbc[a] === undefined ? null : c.g_cbc[a])), markLine: { silent: true, symbol: "none", lineStyle: { color: css("--muted"), width: 1 }, label: { show: false }, data: [{ yAxis: 0 }] } },
       { name: "Inversión publicada (FBCF)", type: "bar", itemStyle: { color: "#7c8ff0" }, data: aniosAll.map((a) => (c.g_fbcf[a] === undefined ? null : c.g_fbcf[a])) }],
   }, true);
+  const cortes = c.cortes_por_anio || [];
+  if (cortes.length) {
+    const cols = { "2026": "#e8a33a", "2027": "#7c8ff0", "2028": "#5ec4c4", "2029": "#d96a8a" };
+    nwcGrafico("nwc-cbc-cortes").setOption({
+      animation: false, grid: { left: 56, right: 20, top: 34, bottom: 30 }, legend: { top: 0, textStyle: { color: css("--muted") } },
+      tooltip: tip((ps) => `<b>Catastro al ${esc(ps[0].axisValue)}</b><br>${ps.filter((p) => p.value !== null && p.value !== undefined).map((p) => `${p.marker} ${esc(p.seriesName)}: <b>US$${numero(p.value, 0)} mill.</b>`).join("<br>")}`),
+      xAxis: { type: "category", data: cortes.map((x) => x.etiqueta), axisTick: { show: false }, axisLine: { lineStyle: { color: css("--border-fuerte") } }, axisLabel: { color: css("--muted") } },
+      yAxis: { type: "value", splitLine: { lineStyle: { color: css("--border") } }, axisLabel: { color: css("--muted"), formatter: (v) => numero(v / 1000, 0) + " mil" } },
+      series: Object.keys(cols).map((a) => ({ name: `Año ${a}`, type: "line", symbolSize: 7, lineStyle: { width: 2.2, color: cols[a] }, itemStyle: { color: cols[a] }, connectNulls: true, data: cortes.map((x) => (x.total[a] === undefined ? null : x.total[a])) })),
+    }, true);
+    document.getElementById("nwc-cbc-cortes-nota").textContent = "Cada línea es un año y cada punto lo que el catastro decía de ese año en un corte distinto. Los años lejanos se han revisado muy al alza a medida que entran proyectos nuevos al catastro (2027 pasó de unos US$17 mil a US$24,5 mil millones en tres cortes), mientras el año en curso se mantiene cerca de US$25 mil millones. Por eso la cifra de un año lejano suele estar subestimada y la de 2027 podría seguir moviéndose. Los cortes 4T 2025 y 1T 2026 son aproximados (se derivan de los aumentos que informó la CBC, redondeados); no hay catastros anteriores con cifras por año.";
+  }
   const r = document.getElementById("nwc-cbc-resumen"); r.hidden = false;
   const sig = c.anio_sig, ps = c.pred_sig, v = (x) => nwcPct(x);
   r.textContent = `El catastro de la CBC prevé que la inversión de grandes proyectos ${c.g_cbc[String(ult)] < 0 ? "baje" : "suba"} ${numero(Math.abs(c.g_cbc[String(ult)]), 1)}% en ${ult} y ${c.g_cbc[String(sig)] < 0 ? "baje" : "suba"} ${numero(Math.abs(c.g_cbc[String(sig)]), 1)}% en ${sig}. Históricamente, ese ritmo se ha asociado a una inversión total (FBCF) que crece entre ${v(Math.min(ps.todos, ps.sin_pandemia))} y ${v(Math.max(ps.todos, ps.sin_pandemia))} en ${sig} (banda de ±${numero(c.banda, 1)} pp): es una orientación, no una estimación precisa, porque solo hay siete años para comparar.`;

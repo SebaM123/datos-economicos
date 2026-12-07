@@ -5,20 +5,254 @@
   "capturado": "2026-12-05",
   "unidad": "millones de dólares, ajustados por tipo de cambio e IPC (cifras de la CBC)",
   "nota": "Total anual de la «inversión estimada» de proyectos con cronograma definido, por año. 2017-2025 son estimaciones de lo ejecutado según el catastro al corte; 2026 y 2027 son proyecciones. Valores leídos de las etiquetas del gráfico oficial; 2025, 2026 y 2027 verificados contra el texto de la nota (2027 es 5,8% menor que el máximo de 2025). Se actualiza a mano cada trimestre, cuando la CBC publica un nuevo catastro (febrero, mayo, agosto y noviembre aproximadamente).",
-  "inversion_estimada": {"2017": 18428, "2018": 18804, "2019": 21248, "2020": 19471, "2021": 23976, "2022": 23778, "2023": 19998, "2024": 20791, "2025": 26072, "2026": 24742, "2027": 24549},
-  "sectores_2027": {"Energía": 7443, "Minería": 7142, "Obras públicas": 4782, "Inmobiliario": 2495},
-  "sectores_por_anio": {"2017": {"Energía": 4358, "Industrias": 745, "Inmobiliario": 2957, "Minería": 4994, "Obras Públicas": 3942, "Puertos": 53, "Tecnología": 1379}, "2018": {"Energía": 3604, "Industrias": 1130, "Inmobiliario": 2709, "Minería": 6235, "Obras Públicas": 3614, "Puertos": 16, "Tecnología": 1496}, "2019": {"Energía": 4269, "Industrias": 1665, "Inmobiliario": 2464, "Minería": 7663, "Obras Públicas": 4061, "Puertos": 72, "Tecnología": 1054}, "2020": {"Energía": 5162, "Industrias": 1660, "Inmobiliario": 2191, "Minería": 5271, "Obras Públicas": 4202, "Puertos": 80, "Tecnología": 905}, "2021": {"Energía": 5234, "Industrias": 1827, "Inmobiliario": 2895, "Minería": 7547, "Obras Públicas": 4711, "Puertos": 218, "Tecnología": 1544}, "2022": {"Energía": 4260, "Industrias": 1200, "Inmobiliario": 3229, "Minería": 7805, "Obras Públicas": 4944, "Puertos": 255, "Tecnología": 2085}, "2023": {"Energía": 4634, "Industrias": 877, "Inmobiliario": 2728, "Minería": 5485, "Obras Públicas": 4303, "Puertos": 229, "Tecnología": 1742}, "2024": {"Energía": 4181, "Industrias": 962, "Inmobiliario": 3074, "Minería": 6884, "Obras Públicas": 4505, "Puertos": 197, "Tecnología": 988}, "2025": {"Energía": 6943, "Industrias": 991, "Inmobiliario": 2773, "Minería": 8922, "Obras Públicas": 5130, "Puertos": 124, "Tecnología": 1189}, "2026": {"Energía": 7280, "Industrias": 1113, "Inmobiliario": 2712, "Minería": 7874, "Obras Públicas": 4925, "Puertos": 69, "Tecnología": 769}, "2027": {"Energía": 7443, "Industrias": 1908, "Inmobiliario": 2495, "Minería": 7142, "Obras Públicas": 4782, "Puertos": 176, "Tecnología": 603}},
+  "inversion_estimada": {
+    "2017": 18428,
+    "2018": 18804,
+    "2019": 21248,
+    "2020": 19471,
+    "2021": 23976,
+    "2022": 23778,
+    "2023": 19998,
+    "2024": 20791,
+    "2025": 26072,
+    "2026": 24742,
+    "2027": 24549
+  },
+  "sectores_2027": {
+    "Energía": 7443,
+    "Minería": 7142,
+    "Obras públicas": 4782,
+    "Inmobiliario": 2495
+  },
+  "sectores_por_anio": {
+    "2017": {
+      "Energía": 4358,
+      "Industrias": 745,
+      "Inmobiliario": 2957,
+      "Minería": 4994,
+      "Obras Públicas": 3942,
+      "Puertos": 53,
+      "Tecnología": 1379
+    },
+    "2018": {
+      "Energía": 3604,
+      "Industrias": 1130,
+      "Inmobiliario": 2709,
+      "Minería": 6235,
+      "Obras Públicas": 3614,
+      "Puertos": 16,
+      "Tecnología": 1496
+    },
+    "2019": {
+      "Energía": 4269,
+      "Industrias": 1665,
+      "Inmobiliario": 2464,
+      "Minería": 7663,
+      "Obras Públicas": 4061,
+      "Puertos": 72,
+      "Tecnología": 1054
+    },
+    "2020": {
+      "Energía": 5162,
+      "Industrias": 1660,
+      "Inmobiliario": 2191,
+      "Minería": 5271,
+      "Obras Públicas": 4202,
+      "Puertos": 80,
+      "Tecnología": 905
+    },
+    "2021": {
+      "Energía": 5234,
+      "Industrias": 1827,
+      "Inmobiliario": 2895,
+      "Minería": 7547,
+      "Obras Públicas": 4711,
+      "Puertos": 218,
+      "Tecnología": 1544
+    },
+    "2022": {
+      "Energía": 4260,
+      "Industrias": 1200,
+      "Inmobiliario": 3229,
+      "Minería": 7805,
+      "Obras Públicas": 4944,
+      "Puertos": 255,
+      "Tecnología": 2085
+    },
+    "2023": {
+      "Energía": 4634,
+      "Industrias": 877,
+      "Inmobiliario": 2728,
+      "Minería": 5485,
+      "Obras Públicas": 4303,
+      "Puertos": 229,
+      "Tecnología": 1742
+    },
+    "2024": {
+      "Energía": 4181,
+      "Industrias": 962,
+      "Inmobiliario": 3074,
+      "Minería": 6884,
+      "Obras Públicas": 4505,
+      "Puertos": 197,
+      "Tecnología": 988
+    },
+    "2025": {
+      "Energía": 6943,
+      "Industrias": 991,
+      "Inmobiliario": 2773,
+      "Minería": 8922,
+      "Obras Públicas": 5130,
+      "Puertos": 124,
+      "Tecnología": 1189
+    },
+    "2026": {
+      "Energía": 7280,
+      "Industrias": 1113,
+      "Inmobiliario": 2712,
+      "Minería": 7874,
+      "Obras Públicas": 4925,
+      "Puertos": 69,
+      "Tecnología": 769
+    },
+    "2027": {
+      "Energía": 7443,
+      "Industrias": 1908,
+      "Inmobiliario": 2495,
+      "Minería": 7142,
+      "Obras Públicas": 4782,
+      "Puertos": 176,
+      "Tecnología": 603
+    }
+  },
   "sectores_nota": "Inversión estimada por sector y año del catastro con corte al 30-09-2026: cifras exactas de cada segmento del gráfico oficial de Power BI (suman el total anual). Puertos es un sector muy pequeño sin etiqueta en el gráfico.",
   "versiones_anteriores": [
-    {"corte": "2026-06-30", "fuente": "CBC, Panorama de Inversiones 2T 2026, tablas por sector (estatal + privado) publicadas por Emol el 31-08-2026", "por_sector": {"2026": {"Energía": 7804, "Industrias": 927, "Inmobiliario": 2689, "Minería": 8196, "Obras Públicas": 4858, "Puertos": 69, "Tecnología": 657}, "2027": {"Energía": 7553, "Industrias": 1824, "Inmobiliario": 2003, "Minería": 8294, "Obras Públicas": 4553, "Puertos": 176, "Tecnología": 530}, "2028": {"Energía": 4057, "Industrias": 1591, "Inmobiliario": 1278, "Minería": 8810, "Obras Públicas": 3930, "Puertos": 254, "Tecnología": 214}, "2029": {"Energía": 1359, "Industrias": 536, "Inmobiliario": 732, "Minería": 7807, "Obras Públicas": 3644, "Puertos": 329, "Tecnología": 63}, "2030": {"Energía": 149, "Industrias": 454, "Inmobiliario": 405, "Minería": 5393, "Obras Públicas": 3557, "Puertos": 410, "Tecnología": 48}}},
-    {"corte": "2026-03-31", "fuente": "CBC, 1T 2026, citada por CNN Chile: cifras aproximadas («alrededor de», «en torno a»)", "totales_aprox": {"2026": 25000, "2027": 22500}}
+    {
+      "corte": "2026-06-30",
+      "fuente": "CBC, Panorama de Inversiones 2T 2026, tablas por sector (estatal + privado) publicadas por Emol el 31-08-2026",
+      "por_sector": {
+        "2026": {
+          "Energía": 7804,
+          "Industrias": 927,
+          "Inmobiliario": 2689,
+          "Minería": 8196,
+          "Obras Públicas": 4858,
+          "Puertos": 69,
+          "Tecnología": 657
+        },
+        "2027": {
+          "Energía": 7553,
+          "Industrias": 1824,
+          "Inmobiliario": 2003,
+          "Minería": 8294,
+          "Obras Públicas": 4553,
+          "Puertos": 176,
+          "Tecnología": 530
+        },
+        "2028": {
+          "Energía": 4057,
+          "Industrias": 1591,
+          "Inmobiliario": 1278,
+          "Minería": 8810,
+          "Obras Públicas": 3930,
+          "Puertos": 254,
+          "Tecnología": 214
+        },
+        "2029": {
+          "Energía": 1359,
+          "Industrias": 536,
+          "Inmobiliario": 732,
+          "Minería": 7807,
+          "Obras Públicas": 3644,
+          "Puertos": 329,
+          "Tecnología": 63
+        },
+        "2030": {
+          "Energía": 149,
+          "Industrias": 454,
+          "Inmobiliario": 405,
+          "Minería": 5393,
+          "Obras Públicas": 3557,
+          "Puertos": 410,
+          "Tecnología": 48
+        }
+      }
+    },
+    {
+      "corte": "2026-03-31",
+      "fuente": "CBC, 1T 2026, citada por CNN Chile: cifras aproximadas («alrededor de», «en torno a»)",
+      "totales_aprox": {
+        "2026": 25000,
+        "2027": 22500
+      }
+    }
   ],
   "cartera_quinquenal": [
-    {"corte": "2026-03-31", "periodo": "2026-2030", "monto": 87702, "proyectos": 853, "fuente": "CBC (nota 1T 2026, citada por CNN Chile)"},
-    {"corte": "2026-06-30", "periodo": "2026-2030", "monto": 95149, "proyectos": 921, "fuente": "CBC (Panorama de Inversiones 2T 2026, citado por Emol 31-08-2026)"}
+    {
+      "corte": "2026-03-31",
+      "periodo": "2026-2030",
+      "monto": 87702,
+      "proyectos": 853,
+      "fuente": "CBC (nota 1T 2026, citada por CNN Chile)"
+    },
+    {
+      "corte": "2026-06-30",
+      "periodo": "2026-2030",
+      "monto": 95149,
+      "proyectos": 921,
+      "fuente": "CBC (Panorama de Inversiones 2T 2026, citado por Emol 31-08-2026)"
+    }
   ],
   "comentarios_cbc": {
     "2026-06": "La inversión proyectada para 2026 está ~20% sobre el promedio de 10 años y 3,5% bajo lo estimado para 2025. Minería y Energía suben de ~52% del total en 2016 a 64% en 2026.",
     "2026-09": "2027 sería similar a 2026 y 5,8% menor que el máximo de 2025, pero sobre el promedio de 10 años. Minería modera su participación por cambios en cronogramas de inicio de construcción; desde 2028 se espera que vuelva a concentrar más inversión."
-  }
+  },
+  "cortes_por_anio": [
+    {
+      "corte": "2025-12-31",
+      "etiqueta": "4T 2025",
+      "aproximado": true,
+      "fuente": "Derivado de la nota de la CBC sobre el 1T 2026: el aumento de cada año (USD 2.748, 5.381, 5.817 y 4.869 millones; +12%, +31%, +49% y +62%) dividido por su porcentaje. Los porcentajes están redondeados: son cifras aproximadas (±3%).",
+      "total": {
+        "2026": 22900,
+        "2027": 17400,
+        "2028": 11900,
+        "2029": 7900
+      }
+    },
+    {
+      "corte": "2026-03-31",
+      "etiqueta": "1T 2026",
+      "aproximado": true,
+      "fuente": "Mismo cálculo: nivel del 4T 2025 más el aumento informado por la CBC para cada año.",
+      "total": {
+        "2026": 25650,
+        "2027": 22750,
+        "2028": 17700,
+        "2029": 12700
+      }
+    },
+    {
+      "corte": "2026-06-30",
+      "etiqueta": "2T 2026",
+      "aproximado": false,
+      "fuente": "Suma de los sectores del Panorama de Inversiones 2T 2026 (Emol, 31-08-2026).",
+      "total": {
+        "2026": 25200,
+        "2027": 24933,
+        "2028": 20134,
+        "2029": 14470
+      }
+    },
+    {
+      "corte": "2026-09-30",
+      "etiqueta": "3T 2026",
+      "aproximado": false,
+      "fuente": "Catastro vigente (Power BI de la CBC); para 2028 y 2029 no se leyó el total.",
+      "total": {
+        "2026": 24742,
+        "2027": 24549
+      }
+    }
+  ]
 }

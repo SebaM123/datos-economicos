@@ -114,6 +114,7 @@ def construir() -> dict:
         out["cbc"] = {
             "corte": cbc["corte"], "fuente": cbc["fuente"], "url_nota": cbc.get("url_nota"),
             "inversion_estimada": {str(a): v for a, v in cbc["inversion_estimada"].items()},
+            "cortes_por_anio": cbc.get("cortes_por_anio"),
             "sectores_por_anio": cbc.get("sectores_por_anio"),
             "g_cbc": {str(int(a)): _r(v, 2) for a, v in ec["g_cbc"].items()},
             "g_fbcf": {str(int(a)): _r(v, 2) for a, v in ec["datos"]["fbcf"].items()},
