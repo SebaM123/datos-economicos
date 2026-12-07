@@ -53,6 +53,68 @@ def lamina_cbc(ctx):
     return Lamina(titulo=titulo, puntos=puntos, graficos=[Grafico("", g1), Grafico("", g2)], fuente="Corporación de Bienes de Capital (catastro con corte al 30-09-2026, cifras ajustadas por tipo de cambio e IPC; 2026 y 2027 son proyecciones, en ámbar) y Banco Central de Chile (FBCF); cálculos propios.")
 
 
+GRUPOS_CBC = [("Minería", ["Minería"]), ("Energía", ["Energía"]), ("Obras públicas", ["Obras Públicas"]), ("Inmobiliario", ["Inmobiliario"]), ("Otros (industria, puertos, tecnología)", ["Industrias", "Puertos", "Tecnología"])]
+
+
+def lamina_cbc_sectores(ctx):
+    cbc = ctx.json("cbc")
+    sp = cbc["sectores_por_anio"]
+    anios = sorted(sp, key=int)
+    sig = int(anios[-1])
+    act = sig - 1
+    sectores = list(sp[str(sig)])
+    cur = sp[str(sig)]
+    tot = sum(cur.values())
+    prev = next(v for v in cbc["versiones_anteriores"] if "por_sector" in v)
+    jun = prev["por_sector"][str(sig)]
+    jun_tot = sum(jun.values())
+    rev = {k: cur[k] - jun[k] for k in sectores}
+    rev_tot = tot - jun_tot
+    marzo = next((v for v in cbc["versiones_anteriores"] if "totales_aprox" in v), None)
+    comp = lambda k: cur[k] / tot * 100  # noqa: E731
+    mi_en = comp("Minería") + comp("Energía")
+    mayor_baja = min(rev, key=rev.get)
+    mayor_alza = max(rev, key=rev.get)
+    sg = lambda v: f"{v:+,.0f}".replace(",", ".").replace("-", "−")  # noqa: E731
+    mes_corte = lambda c: MESES[int(c[5:7]) - 1]  # noqa: E731
+    titulo = f"Minería y energía son {n(mi_en, 0)}% de la inversión {sig} del catastro CBC; en el último trimestre Minería se recortó y Inmobiliario subió" if mayor_baja == "Minería" and mayor_alza == "Inmobiliario" else \
+        f"Minería y energía son {n(mi_en, 0)}% de la inversión {sig} del catastro CBC; el mayor recorte del último trimestre fue en {mayor_baja} y la mayor alza en {mayor_alza}"
+    colores = [E.AZUL, E.AMBAR, E.VERDE, E.ROJO, E.GRIS]
+
+    def g1(ax):
+        G.preparar(ax, "Inversión estimada por sector (US$ mil millones)", fechas=False)
+        base = np.zeros(len(anios))
+        for (nombre, miembros), c in zip(GRUPOS_CBC, colores):
+            v = np.array([sum(sp[a][m] for m in miembros) for a in anios]) / 1000
+            ax.bar(range(len(anios)), v, bottom=base, color=c, width=0.7, zorder=2, label=nombre.split(" (")[0])
+            base += v
+        ax.set_xticks(range(len(anios))); ax.set_xticklabels([a[2:] for a in anios])
+        ax.set_ylim(0, base.max() * 1.12)
+        ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.38), ncol=5, fontsize=7.5)
+
+    def g2(ax):
+        G.preparar(ax, f"Revisión de {sig} entre catastros (US$ millones)", fechas=False)
+        orden = sorted(sectores, key=lambda k: rev[k])
+        ax.barh(range(len(orden)), [rev[k] for k in orden], color=[E.ROJO if rev[k] < 0 else E.VERDE for k in orden], height=0.6, zorder=2)
+        ax.axvline(0, color=E.GRIS, lw=0.8)
+        for i, k in enumerate(orden):
+            ax.text(rev[k] + (25 if rev[k] >= 0 else -25), i, sg(rev[k]), va="center", ha="left" if rev[k] >= 0 else "right", fontsize=8, color=E.TEXTO)
+        ax.set_yticks(range(len(orden))); ax.set_yticklabels(orden, fontsize=8.5)
+        lim = max(abs(v) for v in rev.values()) * 1.35
+        ax.set_xlim(-lim, lim)
+
+    crec = {k: (cur[k] / sp[str(act)][k] - 1) * 100 for k in ("Minería", "Energía", "Obras Públicas", "Inmobiliario")}
+    puntos = [
+        f"Del total de US${n(tot, 0)} millones para {sig}, Energía es {n(comp('Energía'), 0)}%, Minería {n(comp('Minería'), 0)}%, Obras Públicas {n(comp('Obras Públicas'), 0)}% e Inmobiliario {n(comp('Inmobiliario'), 0)}%. Frente a {act}, Minería cae {n(abs(crec['Minería']), 0)}% y Obras Públicas {n(abs(crec['Obras Públicas']), 0)}%, mientras Energía sube {n(crec['Energía'], 0)}%." if crec["Minería"] < 0 and crec["Obras Públicas"] < 0 and crec["Energía"] > 0 else
+        f"Del total de US${n(tot, 0)} millones para {sig}, Energía es {n(comp('Energía'), 0)}%, Minería {n(comp('Minería'), 0)}%, Obras Públicas {n(comp('Obras Públicas'), 0)}% e Inmobiliario {n(comp('Inmobiliario'), 0)}%.",
+        f"Entre el catastro de {mes_corte(prev['corte'])} y el de {mes_corte(cbc['corte'])}, lo proyectado para {sig} {'bajó' if rev_tot < 0 else 'subió'} US${n(abs(rev_tot), 0)} millones en total: {mayor_baja} {sg(rev[mayor_baja])} y {mayor_alza} {sg(rev[mayor_alza])} millones. La CBC atribuye el cambio de la minería a los cronogramas de inicio de construcción.",
+        (f"Contra el catastro de marzo (≈US${n(marzo['totales_aprox'][str(sig)], 0)} millones), {sig} {'subió' if tot > marzo['totales_aprox'][str(sig)] else 'bajó'} {n(abs(tot / marzo['totales_aprox'][str(sig)] - 1) * 100, 0)}%; los años lejanos se revisan a medida que se suman proyectos, por eso conviene leer el nivel con cautela. " if marzo else "")
+        + "Con solo tres versiones, aún no hay historia suficiente para medir el sesgo de las revisiones.",
+    ]
+    return Lamina(titulo=titulo, puntos=puntos, graficos=[Grafico("", g1), Grafico("", g2)],
+                  fuente="Corporación de Bienes de Capital (catastros con corte al 30-06 y 30-09-2026, cifras ajustadas por tipo de cambio e IPC; 2026 y 2027 son proyecciones). La versión de junio por sector sale de las tablas publicadas por la prensa; la de marzo es aproximada.")
+
+
 def construir(ctx):
     d = ctx.json("nowcast_inversion")
     nw = d["nowcast"]
@@ -139,4 +201,4 @@ def construir(ctx):
     ]
     l2 = Lamina(titulo="El método funciona bien para maquinaria y equipos, pero la construcción sigue pendiente", puntos=p2, graficos=[Grafico("", g3)], tablas=[tabla],
                 fuente="Banco Central de Chile; estimación propia. Entre paréntesis: error de repetir el trimestre anterior. Backtest en tiempo real 2013-2026 sin 2020-2021, con ventana móvil de 40 trimestres.")
-    return [l1, l2, lamina_cbc(ctx)]
+    return [l1, l2, lamina_cbc(ctx), lamina_cbc_sectores(ctx)]

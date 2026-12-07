@@ -46,7 +46,7 @@ Secciones: 01 resumen · 02 actividad · 03 inversión (estimación propia) · 0
 
 ## Datos manuales
 
-`datos_manuales/cbc.json`: serie anual de inversión estimada por la CBC (público: reporte Power BI enlazado en las notas de `home.cbc.cl/noticias`). Se actualiza a mano cada trimestre, cuando la CBC publica un nuevo catastro (febrero, mayo, agosto y noviembre aproximadamente): copiar los totales anuales, el corte y los sectores del año siguiente, y volver a congelar. El archivo registra fuente, fecha de captura y las verificaciones hechas.
+`datos_manuales/cbc.json`: serie anual de inversión estimada por la CBC (público: reporte Power BI enlazado en las notas de `home.cbc.cl/noticias`). Se actualiza a mano cada trimestre, cuando la CBC publica un nuevo catastro (febrero, mayo, agosto y noviembre aproximadamente): copiar los totales anuales, el corte y la inversión por sector y año (`sectores_por_anio`: se leen exactos del reporte Power BI, cada segmento del gráfico trae su valor), mover la versión anterior a `versiones_anteriores` (así se arma la historia de revisiones por sector) y volver a congelar. El archivo registra fuente, fecha de captura y las verificaciones hechas.
 
 ## Notas
 
