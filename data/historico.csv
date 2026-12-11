@@ -3627,6 +3627,7 @@ fecha,serie,valor
 2026-12-07,cobre_precio,5.6124
 2026-12-09,cobre_precio,5.572
 2026-12-10,cobre_precio,5.4986
+2026-12-11,cobre_precio,5.5832
 1960-01-01,cobre_precio_promedio,0.325
 1960-02-01,cobre_precio_promedio,0.33
 1960-03-01,cobre_precio_promedio,0.317
@@ -4429,6 +4430,7 @@ fecha,serie,valor
 2026-08-01,cobre_precio_promedio,6.51060046629351
 2026-09-01,cobre_precio_promedio,6.56956300859105
 2026-10-01,cobre_precio_promedio,6.59182988451525
+2026-11-01,cobre_precio_promedio,5.9719498144805
 2010-01-01,desempleo,8.6579744705241
 2010-02-01,desempleo,8.5300251069942
 2010-03-01,desempleo,9.2275980636192
@@ -9051,6 +9053,7 @@ fecha,serie,valor
 2026-12-07,dolar_observado,1035.9
 2026-12-09,dolar_observado,1028.39
 2026-12-10,dolar_observado,1024.18
+2026-12-11,dolar_observado,1029.09
 2024-01-01,eee_pib_actual,2.4
 2024-02-01,eee_pib_actual,2.2
 2024-03-01,eee_pib_actual,2.2
@@ -9086,6 +9089,7 @@ fecha,serie,valor
 2026-09-01,eee_pib_actual,0.7
 2026-10-01,eee_pib_actual,0.2
 2026-11-01,eee_pib_actual,0.0
+2026-12-01,eee_pib_actual,-0.4
 2025-01-01,eee_pib_proximo,2.1
 2025-02-01,eee_pib_proximo,2.1
 2025-03-01,eee_pib_proximo,2.1
@@ -9109,6 +9113,7 @@ fecha,serie,valor
 2026-09-01,eee_pib_proximo,2.9
 2026-10-01,eee_pib_proximo,3.0
 2026-11-01,eee_pib_proximo,3.0
+2026-12-01,eee_pib_proximo,2.9
 2010-01-01,eeuu_desempleo,9.8
 2010-02-01,eeuu_desempleo,9.8
 2010-03-01,eeuu_desempleo,9.9
@@ -18900,6 +18905,7 @@ fecha,serie,valor
 2026-08-01,eeuu_ipc_indice,334.98
 2026-09-01,eeuu_ipc_indice,336.94
 2026-10-01,eeuu_ipc_indice,337.511
+2026-11-01,eeuu_ipc_indice,336.04
 2010-01-01,eeuu_ipp,6.3
 2010-02-01,eeuu_ipp,6.9
 2010-03-01,eeuu_ipp,9.0
@@ -19990,6 +19996,7 @@ fecha,serie,valor
 2026-09-24,eof_inflacion_12m,3.5
 2026-10-22,eof_inflacion_12m,3.7
 2026-11-11,eof_inflacion_12m,3.4
+2026-12-10,eof_inflacion_12m,3.2
 2010-01-15,eof_tipo_cambio_7d,490.0
 2010-01-31,eof_tipo_cambio_7d,505.0
 2010-02-15,eof_tipo_cambio_7d,540.0
@@ -20325,6 +20332,7 @@ fecha,serie,valor
 2026-09-24,eof_tipo_cambio_7d,945.0
 2026-10-22,eof_tipo_cambio_7d,980.0
 2026-11-11,eof_tipo_cambio_7d,970.0
+2026-12-10,eof_tipo_cambio_7d,1030.0
 2018-02-19,eof_tpm_proxima_reunion,2.5
 2018-03-14,eof_tpm_proxima_reunion,2.5
 2018-04-06,eof_tpm_proxima_reunion,2.5
@@ -20466,6 +20474,7 @@ fecha,serie,valor
 2026-09-24,eof_tpm_proxima_reunion,4.5
 2026-10-22,eof_tpm_proxima_reunion,4.5
 2026-11-11,eof_tpm_proxima_reunion,4.5
+2026-12-10,eof_tpm_proxima_reunion,4.5
 2010-01-01,exportaciones_agropecuario,532.4733446781
 2010-02-01,exportaciones_agropecuario,449.0704788344
 2010-03-01,exportaciones_agropecuario,601.9873666407
@@ -37436,6 +37445,7 @@ fecha,serie,valor
 2026-12-08,sp500,7257.080078125
 2026-12-09,sp500,7257.080078125
 2026-12-10,sp500,7258.06982421875
+2026-12-11,sp500,7046.56982421875
 2010-01-01,tipo_cambio,497.8599853515625
 2010-01-04,tipo_cambio,494.760009765625
 2010-01-05,tipo_cambio,497.1700134277344
@@ -41880,6 +41890,7 @@ fecha,serie,valor
 2026-12-08,tipo_cambio,1028.050048828125
 2026-12-09,tipo_cambio,1005.9722290039062
 2026-12-10,tipo_cambio,1027.7099609375
+2026-12-11,tipo_cambio,1022.760009765625
 2010-01-04,tpm,0.5
 2010-01-05,tpm,0.5
 2010-01-06,tpm,0.5
@@ -46101,6 +46112,7 @@ fecha,serie,valor
 2026-12-07,tpm,4.5
 2026-12-09,tpm,4.5
 2026-12-10,tpm,4.5
+2026-12-11,tpm,4.5
 2010-01-04,vix,20.040000915527344
 2010-01-05,vix,19.350000381469727
 2010-01-06,vix,19.15999984741211
@@ -50375,3 +50387,4 @@ fecha,serie,valor
 2026-12-08,vix,21.829999923706055
 2026-12-09,vix,21.829999923706055
 2026-12-10,vix,20.729999542236328
+2026-12-11,vix,26.229999542236328
