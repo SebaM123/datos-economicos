@@ -177,6 +177,27 @@ def obtener_datos(desde: str, hasta: str | None = None) -> list[dict]:
             filas.append({"fecha": fecha.date().isoformat(), "serie": serie, "valor": float(valor)})
 
     filas.extend(obtener_expectativas_pib(cliente, desde=desde, hasta=hasta))
+    filas.extend(obtener_tpm_vigente_desde_manana(cliente, hasta))
+    return filas
+
+
+def obtener_tpm_vigente_desde_manana(cliente, hasta: str) -> list[dict]:
+    """La TPM que el Consejo acaba de fijar rige desde el día hábil siguiente a la reunión.
+    El Banco Central ya la publica con esa fecha (ej.: reunión del martes 15-dic-2026 →
+    4,75% con fecha 16-dic), pero al pedir las series con hasta=hoy se cortaba y el Monitor
+    seguía mostrando la tasa anterior hasta el día siguiente (se detectó en dic-2026)."""
+    desde = (date.fromisoformat(hasta) + timedelta(days=1)).isoformat()
+    lejos = (date.fromisoformat(hasta) + timedelta(days=7)).isoformat()
+    try:
+        tabla = cliente.cuadro(series=[SERIES["tpm"]], nombres=["tpm"], desde=desde, hasta=lejos)
+    except Exception as e:  # no es crítico: al día siguiente entra por la vía normal
+        print(f"(TPM vigente desde mañana: no disponible: {e})")
+        return []
+    filas = []
+    for fecha, fila in tabla.iterrows():
+        valor = fila.get("tpm")
+        if valor is not None and valor == valor:
+            filas.append({"fecha": fecha.date().isoformat(), "serie": "tpm", "valor": float(valor)})
     return filas
 
 
