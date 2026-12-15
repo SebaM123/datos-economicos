@@ -64,7 +64,8 @@ function fmtDelta(serie, delta) {
     const r = Number(delta.toFixed(serie.decimales));
     return `${r < 0 ? "−" : r > 0 ? "+" : ""}${numero(Math.abs(r), serie.decimales)}${serie.sufijo || ""}`;
   }
-  const d = serie.delta_tipo === "pp" ? 1 : 2;
+  // la TPM se mueve de a 0,25 pp: con un decimal una alza de 0,25 se leería «+0,3»
+  const d = serie.delta_tipo === "pp" ? Math.max(1, Math.min(serie.decimales || 1, 2)) : 2;
   const redondeado = Number(delta.toFixed(d));
   const txt = (redondeado < 0 ? "−" : redondeado > 0 ? "+" : "") + numero(Math.abs(redondeado), d);
   return serie.delta_tipo === "pp" ? `${txt} p.p.` : `${txt}%`;
