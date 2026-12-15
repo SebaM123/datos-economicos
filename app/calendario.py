@@ -127,6 +127,10 @@ def _dato_cargado(evento: dict, historico) -> bool:
     if serie.empty:
         return False
     if evento["periodo"] is None:
+        # La TPM que fija la reunión rige desde el día hábil siguiente y el Banco Central la publica con esa
+        # fecha: con un dato del mismo día aún se vería la tasa anterior (dic-2026: se mostraba 4,50% tras la alza).
+        if evento["serie_dato"] == "tpm":
+            return serie["fecha"].max().date() > evento["fecha"]
         return serie["fecha"].max().date() >= evento["fecha"]
     return bool((serie["fecha"].dt.date == evento["periodo"]).any())
 

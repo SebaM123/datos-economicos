@@ -867,7 +867,9 @@ def construir_calendario(h: pd.DataFrame, hoy: date, resumenes: list[dict]) -> d
             clave = e["periodo"] if isinstance(e["periodo"], str) else e["periodo"].isoformat()
             punto = next(((f, v) for f, v in mini if f == clave and v is not None), None)
         else:  # series diarias (TPM): el primer dato desde la fecha del evento
-            punto = next(((f, v) for f, v in mini if f >= e["fecha"].isoformat() and v is not None), None)
+            # TPM: la tasa fijada en la reunión rige desde el día hábil siguiente (el dato del mismo día es la anterior)
+            cmp_ = (lambda f: f > e["fecha"].isoformat()) if e.get("tipo") == "tpm" else (lambda f: f >= e["fecha"].isoformat())
+            punto = next(((f, v) for f, v in mini if cmp_(f) and v is not None), None)
         if punto is None:
             return {}
         return {"valor": punto[1], "etiqueta": _etiqueta_periodo(pd.Timestamp(punto[0]), resumen["frecuencia"])}
