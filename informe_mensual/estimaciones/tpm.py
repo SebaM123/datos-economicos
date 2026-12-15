@@ -84,3 +84,15 @@ def error_expectativa(tpm: pd.Series, eof_reunion: pd.Series) -> dict:
         e1.append(despues - v); e2.append(despues - antes)
     rm = lambda v: float(np.sqrt(np.mean(np.square(v))))  # noqa: E731
     return {"eof": rm(e1), "ingenuo": rm(e2), "n": len(e1)}
+
+
+def ultimo_cambio(tpm: pd.Series, dias_reciente: int = 45) -> dict:
+    """Último movimiento de la TPM: nivel actual, nivel previo, desde cuándo rige y si es reciente (dentro de `dias_reciente` días del último dato)."""
+    s = tpm.dropna()
+    nivel = float(s.iloc[-1])
+    previas = s[s != nivel]
+    if previas.empty:
+        return {"nivel": nivel, "previo": None, "desde": s.index[0], "reciente": False}
+    previo = float(previas.iloc[-1])
+    desde = s[s.index > previas.index[-1]].index[0]
+    return {"nivel": nivel, "previo": previo, "desde": desde, "reciente": (s.index[-1] - desde).days <= dias_reciente}

@@ -40,7 +40,7 @@ def construir(ctx):
         u, d = r["ultimo"], r.get("delta")
         dec = r.get("decimales", 1) if sid not in ("tipo_cambio",) else 0
         valor = n(u["valor"], dec)
-        cambio = (pp(d, 1) if tipo == "pp" else pct(d, 1, signo=True)) if d is not None else "—"
+        cambio = (pp(d, 2 if sid == "tpm" else 1) if tipo == "pp" else pct(d, 1, signo=True)) if d is not None else "—"
         filas.append([nombre, valor, u["etiqueta"], f"{flecha(d)} {cambio}"])
         colores[(i, 3)] = color_tono(r.get("polaridad", "neutral"), d)
     filas.append([f"Inversión (FBCF), estimación {trimestre(nw['nowcast']['trimestre'])}", pct(f_obj["central"], signo=True), "estimación", f"banda {pct(f_obj['p10'], 0)} a {pct(f_obj['p90'], 0)}"])

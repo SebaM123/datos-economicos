@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from config import estilo as E
+from estimaciones import tpm as tpm_
 from estimaciones.resultados import calcular
 from nucleo import graficos as G
 from nucleo.ayudas import ultimos
@@ -37,6 +38,7 @@ def lamina_tabla(ctx, r):
     eee_a, eee_p = ctx.ultimo("eee_pib_actual")[1], ctx.ultimo("eee_pib_proximo")[1]
     inf_ = r["inflacion"]
     tp = r["tpm"]
+    ct = tpm_.ultimo_cambio(ctx.serie("tpm"))
     dic, f12 = pd.Timestamp(a_actual, 12, 1), inf_["anual"].index[-2]  # el penúltimo mes de la trayectoria es 12 meses después del último dato
     f12 = inf_["origen"] + pd.DateOffset(months=13)
     filas = [
@@ -48,13 +50,16 @@ def lamina_tabla(ctx, r):
         [f"Inflación (IPC) a {mes_anio(f12.strftime('%Y-%m-%d')).replace(' de ', ' ')}", f"{n(inf_['eof'], 1)}%", _rango(inf_["anual"][f12], inf_["banda"][f12])],
         [f"Inversión (FBCF) {a_actual}", f"{n(cons[str(a_actual)]['valor'], 1)}%", f"{n(cierre['central'], 1)}%  ({n(cierre['p10'], 1)} a {n(cierre['p90'], 1)})"],
         [f"Inversión (FBCF) {a_prox} (contraste con el catastro CBC)", f"{n(cons[str(a_prox)]['valor'], 1)}%", f"{n(cbc_['central'], 1)}%  ({n(cbc_['central'] - cbc_['banda'], 1)} a {n(cbc_['central'] + cbc_['banda'], 1)})"],
-        ["TPM en la reunión del 15 de diciembre", f"{n(ctx.ultimo('eof_tpm_proxima_reunion')[1], 2)}%", f"{n(tp['trayectoria'].iloc[0], 2)}%  ({n(tp['trayectoria'].iloc[0] - tp['banda'][tp['trayectoria'].index[0]], 2)} a {n(tp['trayectoria'].iloc[0] + tp['banda'][tp['trayectoria'].index[0]], 2)})"],
+        ["TPM tras la reunión del 15 de diciembre (ya decidida)", f"{n(ctx.ultimo('eof_tpm_proxima_reunion')[1], 2)}%", f"{n(ct['nivel'], 2)}%  (dato)"] if ct["reciente"] else
+        ["TPM en la próxima reunión", f"{n(ctx.ultimo('eof_tpm_proxima_reunion')[1], 2)}%", f"{n(tp['trayectoria'].iloc[0], 2)}%  ({n(tp['trayectoria'].iloc[0] - tp['banda'][tp['trayectoria'].index[0]], 2)} a {n(tp['trayectoria'].iloc[0] + tp['banda'][tp['trayectoria'].index[0]], 2)})"],
         [f"TPM a diciembre de {a_prox}", "—", f"{n(tp['trayectoria'].iloc[-1], 2)}%  ({n(tp['trayectoria'].iloc[-1] - tp['banda'][tp['trayectoria'].index[-1]], 1)} a {n(tp['trayectoria'].iloc[-1] + tp['banda'][tp['trayectoria'].index[-1]], 1)})"],
     ]
     dp = r["pib"]["actual"] - eee_a
     puntos = [
         f"Nuestro PIB {a_actual} es {pct(r['pib']['actual'], signo=True)}, {n(abs(dp), 1)} puntos {'bajo' if dp < 0 else 'sobre'} el consenso ({pct(eee_a, signo=True)}); para {a_prox} estimamos {pct(r['pib']['siguiente'], signo=True)} contra {pct(eee_p, signo=True)} del mercado.",
         f"En inflación esperamos {pct(inf_['anual'][dic])} a diciembre ({pp(inf_['anual'][dic] - ctx.ultimo('ipc_interanual')[1])} respecto de octubre); a 12 meses coincidimos con el mercado porque nuestra tendencia converge a sus expectativas.",
+        (f"El Consejo subió la TPM a {pct(ct['nivel'], 2)}, sobre el {pct(ctx.ultimo('eof_tpm_proxima_reunion')[1], 2)} que esperaba el mercado; nuestra regla histórica implica {pct(tp['trayectoria'].iloc[-1], 2)} a fines de {tp['trayectoria'].index[-1].year}. "
+         "Entre paréntesis, banda de 80% según el error histórico de cada método.") if ct["reciente"] and ct["nivel"] > ct["previo"] else
         f"La TPM debería mantenerse cerca de {pct(tp['trayectoria'].iloc[0], 2)} (el mercado también espera {pct(ctx.ultimo('eof_tpm_proxima_reunion')[1], 2)}). Entre paréntesis, banda de 80% según el error histórico de cada método.",
     ]
     cols, anchos, res = ["Variable", "Consenso de mercado", "Estimación propia"], [3.9, 1.8, 3.1], [2]
@@ -62,7 +67,7 @@ def lamina_tabla(ctx, r):
         cols.insert(1, "Edición anterior"); anchos.insert(1, 1.4)
         filas = [[f[0], "—", f[1], f[2]] for f in filas]; res = [3]
     t = Tabla("Consenso de mercado y estimación propia (variación anual)", cols, filas, anchos=anchos, resaltar_columnas=res, tam=9.5)
-    return Lamina(titulo=f"Estimamos PIB {pct(r['pib']['actual'], signo=True)} para {a_actual}, inflación de {pct(inf_['anual'][dic])} a diciembre y TPM estable", puntos=puntos, tablas=[t],
+    return Lamina(titulo=f"Estimamos PIB {pct(r['pib']['actual'], signo=True)} para {a_actual}, inflación de {pct(inf_['anual'][dic])} a diciembre y TPM en {pct(tp['trayectoria'].iloc[-1], 2)} a fin de {tp['trayectoria'].index[-1].year}", puntos=puntos, tablas=[t],
                   fuente="Banco Central de Chile (Encuestas de Expectativas Económicas y de Operadores Financieros) y estimaciones propias con datos hasta el último publicado.")
 
 
@@ -158,7 +163,11 @@ def lamina_tpm(ctx, r):
     eof_r = ctx.ultimo("eof_tpm_proxima_reunion")[1]
     fin = tray.iloc[-1]
     sube = fin - q["tpm"]
-    titulo = f"La TPM debería mantenerse en torno a {n(tray.iloc[0], 2)}%: no vemos motivos para cambios en el corto plazo"
+    ct = tpm_.ultimo_cambio(ctx.serie("tpm"))
+    if ct["reciente"] and abs(fin - q["tpm"]) >= 0.125:
+        titulo = f"Tras {'subir' if ct['nivel'] > ct['previo'] else 'bajar'} a {n(ct['nivel'], 2)}%, la regla histórica apunta a una TPM de {n(fin, 2)}% a fines de {tray.index[-1].year}"
+    else:
+        titulo = f"La TPM debería mantenerse en torno a {n(tray.iloc[0], 2)}%: no vemos motivos para cambios en el corto plazo"
     infl, act = ctx.ultimo("ipc_interanual"), ctx.ultimo("imacec_interanual")
 
     def g1(ax):
@@ -180,8 +189,10 @@ def lamina_tpm(ctx, r):
         G.etiqueta_final(ax, x, E.AZUL, lambda v: n(v, 1))
 
     puntos = [
-        f"La TPM está en {pct(q['tpm'], 2)} desde diciembre de 2025. Descontada la inflación esperada ({pct(d['eof'].iloc[-1])}), la tasa real es {n(q['real'], 1)} puntos, algo sobre su promedio de 2012-2019 ({n(q['media_real'], 1)}): una postura levemente restrictiva.",
-        f"Con esa postura, la regla histórica implica una TPM de {pct(tray.iloc[0], 2)} en enero y {pct(fin, 2)} a fines de {tray.index[-1].year}: {'sin cambios' if abs(sube) < 0.125 else ('recortes' if sube < 0 else 'alzas')}. Los operadores esperan {pct(eof_r, 2)} para la reunión del 15 de diciembre.",
+        (f"El Consejo {'subió' if ct['nivel'] > ct['previo'] else 'bajó'} la TPM de {pct(ct['previo'], 2)} a {pct(ct['nivel'], 2)} el {ct['desde'] - pd.Timedelta(days=1):%d-%m} (rige desde el {ct['desde']:%d-%m}); los operadores esperaban {pct(eof_r, 2)}."
+         if ct["reciente"] else f"La TPM está en {pct(q['tpm'], 2)} desde {mes_anio(ct['desde'].strftime('%Y-%m-%d'))}.") +
+        f" Descontada la inflación esperada ({pct(d['eof'].iloc[-1])}), la tasa real es {n(q['real'], 1)} puntos, algo sobre su promedio de 2012-2019 ({n(q['media_real'], 1)}): una postura levemente restrictiva.",
+        f"Con esa postura, la regla histórica implica una TPM de {pct(tray.iloc[0], 2)} en enero y {pct(fin, 2)} a fines de {tray.index[-1].year}: {'sin cambios' if abs(sube) < 0.125 else ('recortes graduales' if sube < 0 else 'alzas')}. Es el reflejo de una tasa real sobre su promedio, no un anuncio de la decisión del Consejo.",
         f"Las señales son contrapuestas: la inflación es {pct(infl[1])} (sobre la meta) y el IMACEC cae {n(abs(act[1]), 1)}% anual. La regla no incorpora la discusión del Consejo ni su comunicación.",
     ]
     return Lamina(titulo=titulo, puntos=puntos, graficos=[Grafico("", g1), Grafico("", g2)], fuente="Banco Central de Chile (TPM y Encuesta de Operadores Financieros); estimación propia. Banda: ±1,28 veces el error típico en períodos normales; no es un pronóstico de la decisión del Consejo.")
