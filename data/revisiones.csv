@@ -1,4 +1,8 @@
 serie,fecha,valor_anterior,valor_nuevo,detectado_el
+eeuu_ipp_demanda_final_indice,2026-07-01,157.205,157.286,2026-12-16
+eeuu_ipp_demanda_final_indice,2026-08-01,157.673,157.741,2026-12-16
+eeuu_ipp_demanda_final_indice,2026-09-01,159.535,159.628,2026-12-16
+eeuu_ipp_demanda_final_indice,2026-10-01,160.248,159.923,2026-12-16
 eeuu_ipp,2026-06-01,9.8,9.7,2026-12-15
 eeuu_ipp,2026-09-01,12.8,12.5,2026-12-15
 eeuu_pib_per_capita,2024-01-01,86.60128,86.417491,2026-12-15

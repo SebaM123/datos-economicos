@@ -3630,6 +3630,7 @@ fecha,serie,valor
 2026-12-11,cobre_precio,5.5832
 2026-12-14,cobre_precio,5.4791
 2026-12-15,cobre_precio,5.3847
+2026-12-16,cobre_precio,5.2583
 1960-01-01,cobre_precio_promedio,0.325
 1960-02-01,cobre_precio_promedio,0.33
 1960-03-01,cobre_precio_promedio,0.317
@@ -9058,6 +9059,7 @@ fecha,serie,valor
 2026-12-11,dolar_observado,1029.09
 2026-12-14,dolar_observado,1031.2
 2026-12-15,dolar_observado,1030.7
+2026-12-16,dolar_observado,1023.86
 2024-01-01,eee_pib_actual,2.4
 2024-02-01,eee_pib_actual,2.2
 2024-03-01,eee_pib_actual,2.2
@@ -14091,6 +14093,7 @@ fecha,serie,valor
 2026-12-12,eeuu_fed_limite_inferior,4.0
 2026-12-13,eeuu_fed_limite_inferior,4.0
 2026-12-14,eeuu_fed_limite_inferior,4.0
+2026-12-15,eeuu_fed_limite_inferior,4.0
 2015-01-01,eeuu_fed_limite_superior,0.25
 2015-01-02,eeuu_fed_limite_superior,0.25
 2015-01-03,eeuu_fed_limite_superior,0.25
@@ -18457,6 +18460,7 @@ fecha,serie,valor
 2026-12-12,eeuu_fed_limite_superior,4.25
 2026-12-13,eeuu_fed_limite_superior,4.25
 2026-12-14,eeuu_fed_limite_superior,4.25
+2026-12-15,eeuu_fed_limite_superior,4.25
 1963-01-01,eeuu_gini,36.7
 1964-01-01,eeuu_gini,37.4
 1965-01-01,eeuu_gini,36.8
@@ -19323,10 +19327,11 @@ fecha,serie,valor
 2026-04-01,eeuu_ipp_demanda_final_indice,156.443
 2026-05-01,eeuu_ipp_demanda_final_indice,157.219
 2026-06-01,eeuu_ipp_demanda_final_indice,157.149
-2026-07-01,eeuu_ipp_demanda_final_indice,157.205
-2026-08-01,eeuu_ipp_demanda_final_indice,157.673
-2026-09-01,eeuu_ipp_demanda_final_indice,159.535
-2026-10-01,eeuu_ipp_demanda_final_indice,160.248
+2026-07-01,eeuu_ipp_demanda_final_indice,157.286
+2026-08-01,eeuu_ipp_demanda_final_indice,157.741
+2026-09-01,eeuu_ipp_demanda_final_indice,159.628
+2026-10-01,eeuu_ipp_demanda_final_indice,159.923
+2026-11-01,eeuu_ipp_demanda_final_indice,159.184
 2010-01-01,eeuu_pce_indice,90.136
 2010-02-01,eeuu_pce_indice,90.134
 2010-03-01,eeuu_pce_indice,90.261
@@ -37472,6 +37477,7 @@ fecha,serie,valor
 2026-12-13,sp500,7066.169921875
 2026-12-14,sp500,7066.169921875
 2026-12-15,sp500,6984.580078125
+2026-12-16,sp500,6893.4599609375
 2010-01-01,tipo_cambio,497.8599853515625
 2010-01-04,tipo_cambio,494.760009765625
 2010-01-05,tipo_cambio,497.1700134277344
@@ -41921,6 +41927,7 @@ fecha,serie,valor
 2026-12-13,tipo_cambio,1037.050048828125
 2026-12-14,tipo_cambio,1022.5800170898438
 2026-12-15,tipo_cambio,1008.7581176757812
+2026-12-16,tipo_cambio,1031.8499755859375
 2010-01-04,tpm,0.5
 2010-01-05,tpm,0.5
 2010-01-06,tpm,0.5
@@ -50425,3 +50432,4 @@ fecha,serie,valor
 2026-12-13,vix,23.25
 2026-12-14,vix,23.25
 2026-12-15,vix,23.899999618530273
+2026-12-16,vix,25.399999618530273
