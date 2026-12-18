@@ -72,7 +72,7 @@ TEMAS = [
      "graficos": ["exportaciones_sectores_anio_movil"],
      "vistas": {"ytd": "exportaciones_acumulado_anio", "12m": "exportaciones_anio_movil"},
      "secundarias": ["importaciones_interanual", "balanza_comercial", "exportaciones_mineria_interanual", "exportaciones_industrial_interanual",
-                     "exportaciones_agropecuario_interanual"]},
+                     "exportaciones_agropecuario_interanual", "bdry_fletes"]},
     {"id": "eeuu", "nombre": "Estados Unidos", "icono": "flag", "serie": "eeuu_desempleo",
      "graficos": ["pib_pc_chile_eeuu", "pib_estados_eeuu"],
      "secundarias": ["eeuu_inflacion", "eeuu_fed_limite_superior", "eeuu_empleo_no_agricola", "eeuu_ipp_demanda_final"]},
@@ -327,6 +327,13 @@ SERIES = [
                     "precios de opciones. Se le llama «índice del miedo»: bajo 15 hay calma, entre 15 y 30 incertidumbre normal y sobre 30 estrés "
                     "(en marzo de 2020 llegó a 83). Sube fuerte cuando las bolsas caen.",
          datos=lambda h: _mercado(h, "vix")),
+    dict(id="bdry_fletes", nombre="Fletes marítimos de carga seca (ETF BDRY)", tema="comercio", unidad="US$", frecuencia="D", delta="rel", prefijo="US$ ",
+         polaridad="neutral", firmado=False, decimales=2, fuente="Yahoo Finance (ETF Breakwave Dry Bulk Shipping)",
+         definicion="Costo mundial de transportar por mar graneles secos (mineral de hierro, carbón, granos, cobre y otros). Es una aproximación al "
+                    "Baltic Dry Index (BDI): el ETF BDRY sigue futuros de fletes de carga seca y se mueve con el BDI, pero su nivel es distinto y no es el "
+                    "índice oficial (la Baltic Exchange cobra por la serie). Sirve para ver la dirección: sube cuando el flete mundial se encarece, lo que "
+                    "suele reflejar mayor demanda de materias primas; también encarece las importaciones.",
+         datos=lambda h: _mercado(h, "bdry_etf")),
     # --- Tasas
     dict(id="tpm", nombre="Tasa de política monetaria", tema="tasas", unidad="%", frecuencia="D", delta="pp",
          polaridad="neutral", firmado=False, decimales=2, fuente="Banco Central",
@@ -662,7 +669,7 @@ MAX_DIAS_EXACTO = {
 }
 MAX_DIAS_POR_SERIE = {
     "imacec": 100, "ipc": 80, "ipp": 92, "eee": 45, "eof": 45, "desempleo": 97, "remuneraciones": 97,
-    "masa_salarial": 97, "exportaciones": 80, "importaciones": 80, "balanza": 80, "cobre_precio_promedio": 75, "cobre_precio_interanual": 75, "cobre": 7, "pib_real": 245, "tipo_cambio": 7, "ipsa": 7, "sp500": 7, "vix": 7, "tpm": 7,
+    "masa_salarial": 97, "exportaciones": 80, "importaciones": 80, "balanza": 80, "cobre_precio_promedio": 75, "cobre_precio_interanual": 75, "cobre": 7, "pib_real": 245, "tipo_cambio": 7, "ipsa": 7, "sp500": 7, "vix": 7, "tpm": 7, "bdry": 7,
     "pib_tendencia": 100, "inflacion_deflactor": 245, "pib_mineria": 180, "pib_no_minero": 245,
     "fuerza_trabajo": 97, "ocupados": 97, "desocupados": 97, "ocupados_asalariados": 97, "ocupados_no_asalariados": 97,
 }
