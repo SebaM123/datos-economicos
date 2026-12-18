@@ -5831,6 +5831,7 @@ fecha,serie,valor
 2026-12-15,cobre_precio,5.3847
 2026-12-16,cobre_precio,5.2583
 2026-12-17,cobre_precio,5.236
+2026-12-18,cobre_precio,5.245
 1960-01-01,cobre_precio_promedio,0.325
 1960-02-01,cobre_precio_promedio,0.33
 1960-03-01,cobre_precio_promedio,0.317
@@ -11261,6 +11262,7 @@ fecha,serie,valor
 2026-12-15,dolar_observado,1030.7
 2026-12-16,dolar_observado,1023.86
 2026-12-17,dolar_observado,1009.79
+2026-12-18,dolar_observado,1012.7
 2024-01-01,eee_pib_actual,2.4
 2024-02-01,eee_pib_actual,2.2
 2024-03-01,eee_pib_actual,2.2
@@ -16297,6 +16299,7 @@ fecha,serie,valor
 2026-12-15,eeuu_fed_limite_inferior,4.0
 2026-12-16,eeuu_fed_limite_inferior,4.0
 2026-12-17,eeuu_fed_limite_inferior,4.0
+2026-12-18,eeuu_fed_limite_inferior,4.0
 2015-01-01,eeuu_fed_limite_superior,0.25
 2015-01-02,eeuu_fed_limite_superior,0.25
 2015-01-03,eeuu_fed_limite_superior,0.25
@@ -20666,6 +20669,7 @@ fecha,serie,valor
 2026-12-15,eeuu_fed_limite_superior,4.25
 2026-12-16,eeuu_fed_limite_superior,4.25
 2026-12-17,eeuu_fed_limite_superior,4.25
+2026-12-18,eeuu_fed_limite_superior,4.25
 1963-01-01,eeuu_gini,36.7
 1964-01-01,eeuu_gini,37.4
 1965-01-01,eeuu_gini,36.8
@@ -24016,7 +24020,7 @@ fecha,serie,valor
 2026-01-01,imacec_c_impuestos,-0.0467769156699575
 2026-02-01,imacec_c_impuestos,0.371327656501275
 2026-03-01,imacec_c_impuestos,0.352972076422023
-2026-04-01,imacec_c_impuestos,0.0062514739542365
+2026-04-01,imacec_c_impuestos,0.00625147395423656
 2026-05-01,imacec_c_impuestos,0.0250853972326742
 2026-06-01,imacec_c_impuestos,-0.0847983988145964
 2026-07-01,imacec_c_impuestos,-0.102078873869332
@@ -24174,7 +24178,7 @@ fecha,serie,valor
 2026-05-01,imacec_c_industria,-0.101729712194517
 2026-06-01,imacec_c_industria,-0.0374537643286995
 2026-07-01,imacec_c_industria,-0.324136123245463
-2026-08-01,imacec_c_industria,-0.0015871722097287
+2026-08-01,imacec_c_industria,-0.00158717220972875
 2026-09-01,imacec_c_industria,0.438998396207133
 2026-10-01,imacec_c_industria,-0.446753416873119
 2014-01-01,imacec_c_minero,0.0100735391063
@@ -39687,7 +39691,7 @@ fecha,serie,valor
 2026-12-15,sp500,6984.580078125
 2026-12-16,sp500,6974.080078125
 2026-12-17,sp500,7196.60009765625
-2026-12-18,sp500,7287.06982421875
+2026-12-18,sp500,7291.7099609375
 2010-01-01,tipo_cambio,497.8599853515625
 2010-01-04,tipo_cambio,494.760009765625
 2010-01-05,tipo_cambio,497.1700134277344
@@ -44139,7 +44143,7 @@ fecha,serie,valor
 2026-12-15,tipo_cambio,1008.7581176757812
 2026-12-16,tipo_cambio,1015.3300170898438
 2026-12-17,tipo_cambio,1012.6799926757812
-2026-12-18,tipo_cambio,1011.0800170898438
+2026-12-18,tipo_cambio,1011.1500244140625
 2010-01-04,tpm,0.5
 2010-01-05,tpm,0.5
 2010-01-06,tpm,0.5
@@ -48366,6 +48370,7 @@ fecha,serie,valor
 2026-12-15,tpm,4.5
 2026-12-16,tpm,4.75
 2026-12-17,tpm,4.75
+2026-12-18,tpm,4.75
 2010-01-04,vix,20.040000915527344
 2010-01-05,vix,19.350000381469727
 2010-01-06,vix,19.15999984741211
@@ -52647,4 +52652,4 @@ fecha,serie,valor
 2026-12-15,vix,23.899999618530273
 2026-12-16,vix,23.770000457763672
 2026-12-17,vix,20.3799991607666
-2026-12-18,vix,18.229999542236328
+2026-12-18,vix,18.25
