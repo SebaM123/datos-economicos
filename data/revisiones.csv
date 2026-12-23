@@ -1,4 +1,9 @@
 serie,fecha,valor_anterior,valor_nuevo,detectado_el
+eeuu_pce_indice,2026-07-01,131.185,131.191,2026-12-23
+eeuu_pce_indice,2026-08-01,131.625,131.635,2026-12-23
+eeuu_pce_indice,2026-09-01,132.283,132.327,2026-12-23
+eeuu_pce_indice,2026-10-01,132.703,132.773,2026-12-23
+eeuu_pib_total,2026-07-01,33056.203,33067.806,2026-12-23
 eeuu_ipp_demanda_final_indice,2026-07-01,157.205,157.286,2026-12-16
 eeuu_ipp_demanda_final_indice,2026-08-01,157.673,157.741,2026-12-16
 eeuu_ipp_demanda_final_indice,2026-09-01,159.535,159.628,2026-12-16
