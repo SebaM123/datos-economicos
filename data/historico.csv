@@ -2203,6 +2203,7 @@ fecha,serie,valor
 2026-12-21,bdry_etf,15.010000228881836
 2026-12-22,bdry_etf,14.885000228881836
 2026-12-23,bdry_etf,14.829999923706055
+2026-12-24,bdry_etf,14.800000190734863
 1987-01-01,chile_gini,56.2
 1990-01-01,chile_gini,57.2
 1992-01-01,chile_gini,54.8
@@ -5840,6 +5841,7 @@ fecha,serie,valor
 2026-12-21,cobre_precio,5.4204
 2026-12-22,cobre_precio,5.3965
 2026-12-23,cobre_precio,5.4189
+2026-12-24,cobre_precio,5.3932
 1960-01-01,cobre_precio_promedio,0.325
 1960-02-01,cobre_precio_promedio,0.33
 1960-03-01,cobre_precio_promedio,0.317
@@ -11274,6 +11276,7 @@ fecha,serie,valor
 2026-12-21,dolar_observado,1013.92
 2026-12-22,dolar_observado,1005.62
 2026-12-23,dolar_observado,1010.87
+2026-12-24,dolar_observado,1017.05
 2024-01-01,eee_pib_actual,2.4
 2024-02-01,eee_pib_actual,2.2
 2024-03-01,eee_pib_actual,2.2
@@ -16316,6 +16319,7 @@ fecha,serie,valor
 2026-12-21,eeuu_fed_limite_inferior,4.0
 2026-12-22,eeuu_fed_limite_inferior,4.0
 2026-12-23,eeuu_fed_limite_inferior,4.0
+2026-12-24,eeuu_fed_limite_inferior,4.0
 2015-01-01,eeuu_fed_limite_superior,0.25
 2015-01-02,eeuu_fed_limite_superior,0.25
 2015-01-03,eeuu_fed_limite_superior,0.25
@@ -20691,6 +20695,7 @@ fecha,serie,valor
 2026-12-21,eeuu_fed_limite_superior,4.25
 2026-12-22,eeuu_fed_limite_superior,4.25
 2026-12-23,eeuu_fed_limite_superior,4.25
+2026-12-24,eeuu_fed_limite_superior,4.25
 1963-01-01,eeuu_gini,36.7
 1964-01-01,eeuu_gini,37.4
 1965-01-01,eeuu_gini,36.8
@@ -27799,6 +27804,7 @@ fecha,serie,valor
 2026-08-01,ipp_agricultura,164.28
 2026-09-01,ipp_agricultura,167.29
 2026-10-01,ipp_agricultura,172.86
+2026-11-01,ipp_agricultura,168.76
 2019-01-01,ipp_ega,94.33
 2019-02-01,ipp_ega,94.25
 2019-03-01,ipp_ega,94.56
@@ -27893,6 +27899,7 @@ fecha,serie,valor
 2026-08-01,ipp_ega,174.96
 2026-09-01,ipp_ega,176.22
 2026-10-01,ipp_ega,176.26
+2026-11-01,ipp_ega,178.19
 2019-01-01,ipp_general,97.18
 2019-02-01,ipp_general,97.88
 2019-03-01,ipp_general,99.96
@@ -27987,6 +27994,7 @@ fecha,serie,valor
 2026-08-01,ipp_general,227.66
 2026-09-01,ipp_general,233.92
 2026-10-01,ipp_general,240.49
+2026-11-01,ipp_general,230.23
 2019-01-01,ipp_manufactura,99.55
 2019-02-01,ipp_manufactura,98.97
 2019-03-01,ipp_manufactura,99.42
@@ -28081,6 +28089,7 @@ fecha,serie,valor
 2026-08-01,ipp_manufactura,169.32
 2026-09-01,ipp_manufactura,170.93
 2026-10-01,ipp_manufactura,174.26
+2026-11-01,ipp_manufactura,175.83
 2019-01-01,ipp_mineria,95.95
 2019-02-01,ipp_mineria,98.01
 2019-03-01,ipp_mineria,102.04
@@ -28175,6 +28184,7 @@ fecha,serie,valor
 2026-08-01,ipp_mineria,294.76
 2026-09-01,ipp_mineria,306.6
 2026-10-01,ipp_mineria,317.99
+2026-11-01,ipp_mineria,293.66
 2013-08-30,ipsa_etf,2462.882080078125
 2013-09-02,ipsa_etf,2471.93359375
 2013-09-03,ipsa_etf,2459.0654296875
@@ -31518,6 +31528,7 @@ fecha,serie,valor
 2026-12-21,ipsa_etf,4827.0
 2026-12-22,ipsa_etf,4796.7001953125
 2026-12-23,ipsa_etf,4851.0
+2026-12-24,ipsa_etf,4851.0
 2010-01-04,ipsa_indice_real,3620.699951171875
 2010-01-05,ipsa_indice_real,3624.10009765625
 2010-01-06,ipsa_indice_real,3639.9599609375
@@ -39723,6 +39734,7 @@ fecha,serie,valor
 2026-12-21,sp500,7349.16015625
 2026-12-22,sp500,7304.419921875
 2026-12-23,sp500,7378.43994140625
+2026-12-24,sp500,7434.64013671875
 2010-01-01,tipo_cambio,497.8599853515625
 2010-01-04,tipo_cambio,494.760009765625
 2010-01-05,tipo_cambio,497.1700134277344
@@ -44180,6 +44192,7 @@ fecha,serie,valor
 2026-12-21,tipo_cambio,1005.1300048828125
 2026-12-22,tipo_cambio,1016.5999755859375
 2026-12-23,tipo_cambio,1013.5999755859375
+2026-12-24,tipo_cambio,1015.2999877929688
 2010-01-04,tpm,0.5
 2010-01-05,tpm,0.5
 2010-01-06,tpm,0.5
@@ -48410,6 +48423,7 @@ fecha,serie,valor
 2026-12-21,tpm,4.75
 2026-12-22,tpm,4.75
 2026-12-23,tpm,4.75
+2026-12-24,tpm,4.75
 2010-01-04,vix,20.040000915527344
 2010-01-05,vix,19.350000381469727
 2010-01-06,vix,19.15999984741211
@@ -52697,3 +52711,4 @@ fecha,serie,valor
 2026-12-21,vix,17.0
 2026-12-22,vix,17.559999465942383
 2026-12-23,vix,15.680000305175781
+2026-12-24,vix,14.979999542236328
