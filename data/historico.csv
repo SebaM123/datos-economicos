@@ -2208,7 +2208,7 @@ fecha,serie,valor
 2026-12-26,bdry_etf,14.859999656677246
 2026-12-27,bdry_etf,14.859999656677246
 2026-12-28,bdry_etf,14.40999984741211
-2026-12-29,bdry_etf,15.5649995803833
+2026-12-29,bdry_etf,15.425000190734863
 1987-01-01,chile_gini,56.2
 1990-01-01,chile_gini,57.2
 1992-01-01,chile_gini,54.8
@@ -5848,6 +5848,7 @@ fecha,serie,valor
 2026-12-23,cobre_precio,5.4189
 2026-12-24,cobre_precio,5.3932
 2026-12-28,cobre_precio,5.3735
+2026-12-29,cobre_precio,5.4511
 1960-01-01,cobre_precio_promedio,0.325
 1960-02-01,cobre_precio_promedio,0.33
 1960-03-01,cobre_precio_promedio,0.317
@@ -11284,6 +11285,7 @@ fecha,serie,valor
 2026-12-23,dolar_observado,1010.87
 2026-12-24,dolar_observado,1017.05
 2026-12-28,dolar_observado,1015.18
+2026-12-29,dolar_observado,1019.27
 2024-01-01,eee_pib_actual,2.4
 2024-02-01,eee_pib_actual,2.2
 2024-03-01,eee_pib_actual,2.2
@@ -16331,6 +16333,7 @@ fecha,serie,valor
 2026-12-26,eeuu_fed_limite_inferior,4.0
 2026-12-27,eeuu_fed_limite_inferior,4.0
 2026-12-28,eeuu_fed_limite_inferior,4.0
+2026-12-29,eeuu_fed_limite_inferior,4.0
 2015-01-01,eeuu_fed_limite_superior,0.25
 2015-01-02,eeuu_fed_limite_superior,0.25
 2015-01-03,eeuu_fed_limite_superior,0.25
@@ -20711,6 +20714,7 @@ fecha,serie,valor
 2026-12-26,eeuu_fed_limite_superior,4.25
 2026-12-27,eeuu_fed_limite_superior,4.25
 2026-12-28,eeuu_fed_limite_superior,4.25
+2026-12-29,eeuu_fed_limite_superior,4.25
 1963-01-01,eeuu_gini,36.7
 1964-01-01,eeuu_gini,37.4
 1965-01-01,eeuu_gini,36.8
@@ -39759,7 +39763,7 @@ fecha,serie,valor
 2026-12-26,sp500,7430.93017578125
 2026-12-27,sp500,7430.93017578125
 2026-12-28,sp500,7418.97021484375
-2026-12-29,sp500,7395.490234375
+2026-12-29,sp500,7392.2900390625
 2010-01-01,tipo_cambio,497.8599853515625
 2010-01-04,tipo_cambio,494.760009765625
 2010-01-05,tipo_cambio,497.1700134277344
@@ -52748,4 +52752,4 @@ fecha,serie,valor
 2026-12-26,vix,14.819999694824219
 2026-12-27,vix,14.819999694824219
 2026-12-28,vix,15.430000305175781
-2026-12-29,vix,15.529999732971191
+2026-12-29,vix,15.520000457763672
