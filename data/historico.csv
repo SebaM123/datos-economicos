@@ -16346,6 +16346,7 @@ fecha,serie,valor
 2026-12-30,eeuu_fed_limite_inferior,4.0
 2026-12-31,eeuu_fed_limite_inferior,4.0
 2027-01-01,eeuu_fed_limite_inferior,4.0
+2027-01-02,eeuu_fed_limite_inferior,4.0
 2015-01-01,eeuu_fed_limite_superior,0.25
 2015-01-02,eeuu_fed_limite_superior,0.25
 2015-01-03,eeuu_fed_limite_superior,0.25
@@ -20730,6 +20731,7 @@ fecha,serie,valor
 2026-12-30,eeuu_fed_limite_superior,4.25
 2026-12-31,eeuu_fed_limite_superior,4.25
 2027-01-01,eeuu_fed_limite_superior,4.25
+2027-01-02,eeuu_fed_limite_superior,4.25
 1963-01-01,eeuu_gini,36.7
 1964-01-01,eeuu_gini,37.4
 1965-01-01,eeuu_gini,36.8
@@ -44259,7 +44261,7 @@ fecha,serie,valor
 2026-12-30,tipo_cambio,1022.5499877929688
 2026-12-31,tipo_cambio,1022.5499877929688
 2027-01-01,tipo_cambio,1022.5499877929688
-2027-01-02,tipo_cambio,1022.3300170898438
+2027-01-02,tipo_cambio,1022.5499877929688
 2010-01-04,tpm,0.5
 2010-01-05,tpm,0.5
 2010-01-06,tpm,0.5
